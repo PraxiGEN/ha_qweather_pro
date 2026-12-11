@@ -12,7 +12,9 @@ permissions:
 
 jobs:
   label:
-    if: github.event.workflow_run.conclusion == 'success'
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.actor.type != 'Bot'
     runs-on: ubuntu-latest
 
     steps:

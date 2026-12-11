@@ -61,3 +61,15 @@
 - name: 📝 Docs
   color: 0075ca
   description: Documentation updates and improvements / 文档更新和改进
+
+# ============================
+# Automation Labels / 自动化标签
+# ============================
+
+- name: stale
+  color: cfd3d7
+  description: 长期无活动，等待关闭 / Inactive, pending closure
+
+- name: no-stale
+  color: 0e8a16
+  description: 长期保留，不参与 stale 自动关闭 / Exempt from stale automation
