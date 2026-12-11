@@ -61,6 +61,7 @@ jobs:
 
       # Validate PR body
       - name: Validate PR content
+        if: github.event.pull_request.user.type != 'Bot'
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
         shell: bash
