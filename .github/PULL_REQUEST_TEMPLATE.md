@@ -12,6 +12,7 @@ Related Issue / 关联 Issue: #123
 - [ ] new feature: New feature / 新功能
 - [ ] refactor: Code refactoring and optimization / 重构与优化
 - [ ] breaking: Breaking change / 破坏性变更
+- [ ] chore: Chore / 维护性变更
 - [ ] docs: Documentation / 文档更新
 
 ## Testing / 测试
@@ -41,7 +42,13 @@ feat: add weather forecast support
 fix: resolve data update issue
 refactor: optimize cache mechanism
 breaking: change configuration format
+chore: bump integration version
 docs: update installation guide
+
+Description / 描述:
+Do not start description body with `##`; use at least `###` for inner headings.
+描述正文不得以 `##` 开头，内部小标题至少使用 `###`。
+（四节使用 `##` 作节标题，正文用 `##` 会破坏结构，并被 CI 的节边界解析误判为下一节。）
 
 Branch / 分支:
 Do not submit PR from main/master
