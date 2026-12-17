@@ -92,7 +92,7 @@ jobs:
 
           # Change type check
           TYPE_COUNT=$(echo "$PR_BODY" \
-            | grep -Ec '\[x\].*(bugfix|new feature|refactor|breaking|docs):')
+            | grep -Ec '\[x\].*(bugfix|new feature|refactor|breaking|chore|docs):')
 
 
           if [[ "$TYPE_COUNT" -ne 1 ]]; then
@@ -101,7 +101,7 @@ jobs:
           fi
 
           PR_TYPE=$(echo "$PR_BODY" \
-            | grep -E '\[x\].*(bugfix|new feature|refactor|breaking|docs):' \
+            | grep -E '\[x\].*(bugfix|new feature|refactor|breaking|chore|docs):' \
             | sed -E 's/.*\] ([^:]+):.*/\1/')
 
           echo "✅ Change type: $PR_TYPE"

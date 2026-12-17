@@ -58,13 +58,13 @@
   color: b60205
   description: Breaking changes that may affect existing behavior / 可能影响现有行为的破坏性变更
 
+- name: 🧹 Chore
+  color: c5def5
+  description: Maintenance changes / 维护性变更（版本、依赖、配置、CI）
+
 - name: 📝 Docs
   color: 0075ca
   description: Documentation updates and improvements / 文档更新和改进
-
-# ============================
-# Automation Labels / 自动化标签
-# ============================
 
 - name: stale
   color: cfd3d7

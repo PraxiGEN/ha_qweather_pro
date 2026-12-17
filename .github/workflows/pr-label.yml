@@ -44,7 +44,7 @@ jobs:
         with:
           script: |
             const body = process.env.PR_BODY || '';
-            const match = body.match(/\[x\].*(bugfix|new feature|refactor|breaking|docs):/);
+            const match = body.match(/\[x\].*(bugfix|new feature|refactor|breaking|chore|docs):/);
             if (!match) {
               core.setFailed('No change type selected');
               return;
@@ -55,6 +55,7 @@ jobs:
               'new feature': '✨ Feature',
               'refactor': '🔧 Refactor',
               'breaking': '⚠️ Breaking',
+              'chore': '🧹 Chore',
               'docs': '📝 Docs'
             };
             const label = labels[type];
