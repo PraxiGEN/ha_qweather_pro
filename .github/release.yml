@@ -20,6 +20,10 @@ changelog:
       labels:
         - "⚠️ Breaking"
 
+    - title: "🧹 Chore / 维护性变更"
+      labels:
+        - "🧹 Chore"
+
     - title: "Other Changes / 其他"
       labels:
         - "*"
