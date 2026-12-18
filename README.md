@@ -8,9 +8,11 @@
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/PraxiGEN/ha_qweather_pro/blob/main/LICENSE)
 [![Marketplace](https://img.shields.io/badge/Marketplace-Available-blue.svg)](https://www.hacs.xyz/docs/marketplace/)
 
+<img src="img/Flatwhite-宽版-深色.jpeg" alt="Flatwhite Weather Card on a Home Assistant dashboard" width="100%">
+
 ## A deeply customized advanced QWeather (HeWeather) integration for Home Assistant.
 
-Uses a one-account-entry architecture with one location subentry per city, plus JWT (EdDSA) authentication and a zero-dependency native SVG weather card.
+Uses a one-account-entry architecture with one location subentry per city, plus JWT (EdDSA) authentication and two bundled weather cards: the native SVG QWeather Pro Card and the Liquid Glass Flatwhite Weather Card.
 
 ## ✨ Core Features
 
@@ -28,7 +30,7 @@ Uses a one-account-entry architecture with one location subentry per city, plus 
 ### Performance
 
 - Backend: DataUpdateCoordinator with concurrent requests and smart caching to minimize API usage.
-- Frontend: temperature trend curves rendered with native SVG, no chart library required.
+- Frontend: no third-party chart libraries — QWeather Pro Card renders temperature trends with native SVG, and Flatwhite Weather Card ships as a self-contained Lit bundle.
 
 ### Data
 
@@ -38,8 +40,10 @@ Uses a one-account-entry architecture with one location subentry per city, plus 
 
 ### Visuals
 
-- Dashboard card: recreates the look of premium weather apps, with 7-day and 24-hour forecast switching.
-- Optional detail popup: when enabled on a location, replaces HA's native more-info dialog with lifestyle indices and full alert details.
+- **QWeather Pro Card** (`custom:qweather-pro-card`): native SVG card with list / chart styles, 7-day and 24-hour forecast switching, and mouse-wheel zoom plus panning on the hourly chart.
+- **Flatwhite Weather Card** (`custom:flatwhite-weather-card`, new in 2.0.0): Liquid Glass card with a responsive wide / narrow layout, hourly strip, six-day shared-scale temperature-range bars, weather-warning and precipitation-briefing popups, lifestyle-index strip and popup, plus a visual editor for appearance, backdrop, details style and reduced effects. Works with any Home Assistant weather entity.
+- **Optional detail popup:** when `custom_more_info` is enabled on a location, replaces HA's native more-info dialog with lifestyle indices and full alert details.
+- See [Dashboard Cards](md/DOCS.md) for screenshots and configuration options.
 
 ### i18n
 
@@ -64,12 +68,9 @@ Or manually:
 
 ### Manual Installation
 
-1. Download the latest release:
-
-```yaml
-https://github.com/PraxiGEN/ha_qweather_pro
-```
-
+1. Download the latest release from [GitHub Releases](https://github.com/PraxiGEN/ha_qweather_pro/releases/latest):
+   - `qweather_pro.zip` — the integration, including the bundled cards.
+   - `flatwhite-weather-card.js` — the standalone card asset for use without QWeather Pro.
 2. Extract and place `custom_components/qweather_pro` into the Home Assistant `custom_components` directory.
 3. Restart Home Assistant.
 4. Go to **Settings > Devices & Services > Add Integration**, search for **QWeather Pro**, and add it.
@@ -83,6 +84,8 @@ https://github.com/PraxiGEN/ha_qweather_pro
 
 This project was optimized with AI assistance and deeply refactored from the original project:
 [dscao/qweather](https://github.com/dscao/qweather)
+
+The bundled **Flatwhite Weather Card** is a standalone Lit reimplementation of the weather card from [flatwhiteflow/flatwhite-ha](https://github.com/flatwhiteflow/flatwhite-ha) (MIT); attribution is kept in the built asset.
 
 ## 📜 Disclaimer
 
@@ -113,4 +116,4 @@ If this project helps you, please consider giving it a star.
 - **Home Assistant 2026.9.0+**
   The minimum supported version is Home Assistant 2026.9.0, using native subentry APIs and probatio schemas.
 
-> **[ACTION REQUIRED]** 1.2.x cannot jump directly to 2.0.0. Upgrade to 1.3.x first so automatic migration can complete, then upgrade to 2.0.0; 2.0.0 no longer includes the v1 migration layer.
+> **[ACTION REQUIRED]** 1.2.x cannot jump directly to 2.0.0. Upgrade to 1.3.x first so automatic migration can complete, then upgrade to 2.0.0; 2.0.0 no longer includes the v1 migration layer. See the upgrade guide in [DOCS.md](md/DOCS.md).
