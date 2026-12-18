@@ -11,6 +11,8 @@ Applies to QWeather Pro 2.0.0 and later. Minimum Home Assistant version: **2026.
 - Credentials are entered once. Add more cities from the account entry page; edit each city through its Configure dialog.
 - Account credentials are changed with **Reconfigure** on the account entry; location options are changed with **Configure** on the subentry.
 
+![QWeather Pro integration page with the account entry and location subentries](../img/条目页面.jpeg)
+
 ## ⚙️ Configuration
 
 ### 1. Obtain QWeather Credentials
@@ -48,6 +50,12 @@ Go to the [QWeather Console](https://console.qweather.com):
   - Override the native more-info dialog (`custom_more_info`).
 - A location itself cannot be edited. To change the city, delete the subentry and add it again.
 
+![Location subentry options dialog](../img/选项流页面.jpeg)
+
+Each location subentry creates a weather device with its companion sensors (precipitation briefing, air quality, weather warnings, real-time temperature and humidity, weather summary and more):
+
+![QWeather Pro location device page showing the weather entity and companion sensors](../img/服务页面.jpeg)
+
 ### 4. Reconfigure the Account (Main Entry)
 
 Open the QWeather Pro account entry in **Settings > Devices & Services** and choose **Reconfigure** to change account-level settings. The location is **not** changed here; edit location options through **Configure** on the corresponding subentry.
@@ -63,9 +71,13 @@ Changeable settings:
 
 On submit, the integration validates the credentials using the coordinates of the **first location subentry**; the change applies to **all locations** under the account and triggers an automatic reload. If JWT authentication fails, you are guided to re-enter the JWT parameters.
 
-## 📈 Frontend Display
+## 🎴 Dashboard Cards
 
-Frontend resources are registered only when at least one location enables `custom_ui` or `custom_more_info`. After enabling a switch, follow any Home Assistant prompt to reload or restart, then add the card to a Lovelace dashboard:
+Frontend resources are registered only when at least one location enables `custom_ui` or `custom_more_info`. After enabling a switch, follow any Home Assistant prompt to reload or restart, then add a card to a Lovelace dashboard.
+
+### QWeather Pro Card
+
+The built-in native SVG card (zero external dependencies):
 
 ```yaml
 type: custom:qweather-pro-card
@@ -73,6 +85,41 @@ entity: weather.qweather_pro_<city>_weather
 ```
 
 Replace `<city>` with the entity ID created for that location. The card supports list and chart styles, a 7-day / 24-hour toggle, and mouse-wheel zoom plus panning on the hourly chart.
+
+![QWeather Pro Card, dark theme](../img/和风天气卡片-深色.jpeg)
+
+### Flatwhite Weather Card
+
+New in 2.0.0: a Liquid Glass weather card bundled with the integration and available whenever `custom_ui` is enabled. It also works with any Home Assistant `weather` entity; to use it outside QWeather Pro, download `flatwhite-weather-card.js` from the Release assets and add it as a module Lovelace resource.
+
+```yaml
+type: custom:flatwhite-weather-card
+entity: weather.qweather_pro_<city>_weather
+```
+
+| Wide (dark) | Narrow (light) | Narrow (weather backdrop) |
+| --- | --- | --- |
+| ![Flatwhite Weather Card, wide dark](../img/Flatwhite-宽版-深色.jpeg) | ![Flatwhite Weather Card, narrow light](../img/Flatwhite-窄版-白背景.jpeg) | ![Flatwhite Weather Card, narrow backdrop](../img/Flatwhite-窄版-背景.jpeg) |
+
+**Layout**
+
+- Current conditions, a horizontally scrollable upcoming-hours strip (up to 10 entries, precipitation shown from 0.2 mm) and a six-day temperature-range chart on one shared scale.
+- Wide cards move the week list to a right-hand sidebar and pin up to three everyday lifestyle indices (clothing, flu and sport priority) underneath; when no indices are available, the strip shows sunrise / sunset / daylight instead. Clicking an index chip opens the full lifestyle index list with descriptions, while clicking the current conditions opens Home Assistant's more-info dialog.
+- Weather warnings and the minutely precipitation briefing appear as compact pills at the start of the facts row. Clicking them opens detail dialogs: the full alert (issuer, issue time, safety instructions) or the two-hour precipitation summary with 5-minute bars. Inactive warnings and dry briefings hide automatically.
+- Additional readings (air quality, feels-like temperature, pressure, visibility, dew point, cloud cover) render as labelled 2×2 tiles on wide cards and compact capsules on narrow cards. Missing values are omitted.
+
+**Options**
+
+| Option | Values | Description |
+| --- | --- | --- |
+| `entity` | `weather.*` (required) | Weather entity to display |
+| `air_quality_entity` | `sensor.*` | Optional AQI sensor; defaults to the auto-detected companion sensor `sensor.<base>_air_quality` / `sensor.<base>_aqi` |
+| `details_style` | `auto` (default), `tiles`, `capsules` | `auto` uses capsules at ≤640 px container width and 2×2 tiles on wider cards |
+| `appearance` | `auto` (default), `light`, `dark` | Follow the Home Assistant theme, or force light / dark |
+| `backdrop` | `stone`, `coffee`, `sky`, `weather` | Optional Flatwhite page backdrop behind the glass; omit for none. `weather` follows the condition and time of day |
+| `effects` | `full` (default), `reduced` | `reduced` removes blur and layered shadows for weaker GPUs |
+
+The card reads forecasts through `weather.get_forecasts`. Weather warnings, the precipitation briefing and lifestyle indices are loaded from QWeather Pro companion sensors and the `qweather_pro.get_weather` service; other integrations simply omit those blocks when the data is unavailable.
 
 ## Weather Data Service
 
