@@ -8,11 +8,11 @@
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/PraxiGEN/ha_qweather_pro/blob/main/LICENSE)
 [![Marketplace](https://img.shields.io/badge/Marketplace-Available-blue.svg)](https://www.hacs.xyz/docs/marketplace/)
 
-<img src="img/Flatwhite-宽版-深色.jpeg" alt="Home Assistant 仪表盘上的 Flatwhite Weather Card" width="100%">
+<img src="img/Flatwhite-宽版-深色.jpeg" alt="Home Assistant 仪表盘上的 Glass Weather Card" width="100%">
 
 ## 一款为 Home Assistant 深度定制的和风天气 (QWeather) 高级集成。
 
-采用 1 个账号条目 + 按城市划分的位置子条目架构，支持 JWT (EdDSA) 鉴权，并内置两张天气卡片：原生 SVG 的 QWeather Pro 卡片与液态玻璃风格的 Flatwhite Weather Card。
+采用 1 个账号条目 + 按城市划分的位置子条目架构，支持 JWT (EdDSA) 鉴权，并内置两张天气卡片：原生 SVG 的 QWeather Pro 卡片与液态玻璃风格的 Glass Weather Card。
 
 ## ✨ 核心特性
 
@@ -30,7 +30,7 @@
 ### 性能
 
 - 后端：DataUpdateCoordinator 并发请求 + 智能缓存，最大限度节省 API 额度。
-- 前端：不使用第三方图表库——QWeather Pro 卡片以原生 SVG 渲染温度趋势，Flatwhite Weather Card 以自包含 Lit 包分发。
+- 前端：不使用第三方图表库——QWeather Pro 卡片以原生 SVG 渲染温度趋势，Glass Weather Card 以自包含 Lit 包分发。
 
 ### 数据
 
@@ -41,7 +41,7 @@
 ### 视觉
 
 - **QWeather Pro 卡片**（`custom:qweather-pro-card`）：原生 SVG 卡片，支持列表 / 曲线样式、7 日与 24 小时预报切换，以及逐小时图的滚轮缩放与平移。
-- **Flatwhite Weather Card**（`custom:flatwhite-weather-card`，2.0.0 新增）：液态玻璃风格卡片，支持宽 / 窄版自适应布局、逐小时条、同一刻度下的 6 日温度区间条、气象预警与降水简报弹窗、生活指数条与完整弹窗，并提供可视化编辑器（外观、背景、详情样式、精简效果）。适用于任意 Home Assistant 天气实体。
+- **Glass Weather Card**（`custom:glass-weather-card`，2.0.1 更名）：液态玻璃风格卡片，支持宽 / 窄版自适应布局、逐小时条、同一刻度下的 6 日温度区间条、气象预警与降水简报弹窗、生活指数条与完整弹窗，并提供可视化编辑器（外观、背景、详情样式、精简效果）。适用于任意 Home Assistant 天气实体。
 - **可选详情弹窗**：在位置子条目中开启 `custom_more_info` 后，用生活指数与完整预警详情替换 HA 原生「更多信息」弹窗。
 - 截图与配置项详见文档中的[仪表盘卡片](md/DOCS_CN.md)章节。
 
@@ -71,7 +71,7 @@
 
 1. 从 [GitHub Releases](https://github.com/PraxiGEN/ha_qweather_pro/releases/latest) 下载最新版本：
    - `qweather_pro.zip`：集成本体（含内置卡片）。
-   - `flatwhite-weather-card.js`：独立卡片资源，可在不安装 QWeather Pro 的情况下使用。
+   - `glass-weather-card.js`：独立卡片资源，可在不安装 QWeather Pro 的情况下使用。
 2. 解压并将 `custom_components/qweather_pro` 放入 Home Assistant 的 `custom_components` 目录。
 3. 重启 Home Assistant。
 4. 前往**设置 > 设备与服务 > 添加集成**，搜索并添加 **QWeather Pro**。
@@ -85,7 +85,7 @@
 
 本项目由 AI 协助架构优化，并基于原版 [dscao/qweather](https://github.com/dscao/qweather) 深度重构。
 
-内置的 **Flatwhite Weather Card** 是 [flatwhiteflow/flatwhite-ha](https://github.com/flatwhiteflow/flatwhite-ha) 天气卡片的独立 Lit 重实现（MIT），构建产物中保留署名。
+内置的 **Glass Weather Card** 是受 [flatwhiteflow/flatwhite-ha](https://github.com/flatwhiteflow/flatwhite-ha) 天气卡片启发的独立 Lit 重实现（MIT），构建产物中保留署名。
 
 ## 📜 声明
 
