@@ -7,6 +7,30 @@ on:
     branches: [beta, main]
 
 jobs:
+  card:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: card-src/package-lock.json
+
+      - name: Build and test Flatwhite Weather Card
+        run: |
+          cd card-src
+          npm ci
+          npm run check
+          npm run build
+          npm test
+
+      - name: Verify committed card bundle is up to date
+        run: git diff --exit-code custom_components/qweather_pro/www/flatwhite-weather-card.js
+
   pytest:
     runs-on: ubuntu-latest
     steps:
