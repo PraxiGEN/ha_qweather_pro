@@ -13,13 +13,13 @@ npm test        # happy-dom 单测
 
 ## 发布
 
-`.github/workflows/release-card.yml` 在集成 Release Draft 生成后执行上述构建与单测，
-把产物写入 `custom_components/qweather_pro/www/` 并重新打包 `qweather_pro.zip` 覆盖草稿附件，
-同时上传独立附件 `flatwhite-weather-card.js`。
+`.github/workflows/release-card.yml` 在 `manifest.json` 变化或手动触发时构建并校验卡片，
+产物写入 `custom_components/qweather_pro/www/` 并上传构建产物。
+`.github/workflows/release.yml` 在 `release-card.yml` 完成后下载产物到 `www/`，再打包
+`qweather_pro.zip` 创建 Release Draft，同时将独立 `flatwhite-weather-card.js` 输出为 Release 附件。
 
 `custom_components/qweather_pro/www/flatwhite-weather-card.js` 是发版时生成的产物，不提交到 main。
 
 ## 说明
 
-- 本目录由开发目录 `.CustomTool/src-js` 同步而来，改动请先在 `.CustomTool` 完成并本地验证。
 - 卡片取自 flatwhite-ha（MIT），详见产物头部版权注记。
