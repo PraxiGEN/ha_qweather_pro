@@ -8,9 +8,11 @@
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/PraxiGEN/ha_qweather_pro/blob/main/LICENSE)
 [![Marketplace](https://img.shields.io/badge/Marketplace-Available-blue.svg)](https://www.hacs.xyz/docs/marketplace/)
 
+<img src="img/Flatwhite-宽版-深色.jpeg" alt="Home Assistant 仪表盘上的 Flatwhite Weather Card" width="100%">
+
 ## 一款为 Home Assistant 深度定制的和风天气 (QWeather) 高级集成。
 
-采用 1 个账号条目 + 按城市划分的位置子条目架构，支持 JWT (EdDSA) 鉴权与零依赖原生 SVG 天气卡片。
+采用 1 个账号条目 + 按城市划分的位置子条目架构，支持 JWT (EdDSA) 鉴权，并内置两张天气卡片：原生 SVG 的 QWeather Pro 卡片与液态玻璃风格的 Flatwhite Weather Card。
 
 ## ✨ 核心特性
 
@@ -28,7 +30,7 @@
 ### 性能
 
 - 后端：DataUpdateCoordinator 并发请求 + 智能缓存，最大限度节省 API 额度。
-- 前端：温度趋势曲线使用原生 SVG 渲染，无需图表库。
+- 前端：不使用第三方图表库——QWeather Pro 卡片以原生 SVG 渲染温度趋势，Flatwhite Weather Card 以自包含 Lit 包分发。
 
 ### 数据
 
@@ -38,8 +40,10 @@
 
 ### 视觉
 
-- 仪表盘卡片：复刻专业天气 App 质感，支持 7 日预报与 24 小时预报切换。
-- 可选详情弹窗：在位置子条目中开启后，用生活指数与完整预警详情替换 HA 原生弹窗。
+- **QWeather Pro 卡片**（`custom:qweather-pro-card`）：原生 SVG 卡片，支持列表 / 曲线样式、7 日与 24 小时预报切换，以及逐小时图的滚轮缩放与平移。
+- **Flatwhite Weather Card**（`custom:flatwhite-weather-card`，2.0.0 新增）：液态玻璃风格卡片，支持宽 / 窄版自适应布局、逐小时条、同一刻度下的 6 日温度区间条、气象预警与降水简报弹窗、生活指数条与完整弹窗，并提供可视化编辑器（外观、背景、详情样式、精简效果）。适用于任意 Home Assistant 天气实体。
+- **可选详情弹窗**：在位置子条目中开启 `custom_more_info` 后，用生活指数与完整预警详情替换 HA 原生「更多信息」弹窗。
+- 截图与配置项详见文档中的[仪表盘卡片](md/DOCS_CN.md)章节。
 
 ### 国际化
 
@@ -65,13 +69,10 @@
 
 ### 手动安装
 
-1. 下载最新的 Release：
-
-```yaml
-https://github.com/PraxiGEN/ha_qweather_pro
-```
-
-2. 解压并将 `custom_components/qweather_pro` 文件夹放入 Home Assistant 的 `custom_components` 目录。
+1. 从 [GitHub Releases](https://github.com/PraxiGEN/ha_qweather_pro/releases/latest) 下载最新版本：
+   - `qweather_pro.zip`：集成本体（含内置卡片）。
+   - `flatwhite-weather-card.js`：独立卡片资源，可在不安装 QWeather Pro 的情况下使用。
+2. 解压并将 `custom_components/qweather_pro` 放入 Home Assistant 的 `custom_components` 目录。
 3. 重启 Home Assistant。
 4. 前往**设置 > 设备与服务 > 添加集成**，搜索并添加 **QWeather Pro**。
 
@@ -83,6 +84,8 @@ https://github.com/PraxiGEN/ha_qweather_pro
 ## 特别感谢
 
 本项目由 AI 协助架构优化，并基于原版 [dscao/qweather](https://github.com/dscao/qweather) 深度重构。
+
+内置的 **Flatwhite Weather Card** 是 [flatwhiteflow/flatwhite-ha](https://github.com/flatwhiteflow/flatwhite-ha) 天气卡片的独立 Lit 重实现（MIT），构建产物中保留署名。
 
 ## 📜 声明
 
@@ -113,4 +116,4 @@ https://github.com/PraxiGEN/ha_qweather_pro
 - **Home Assistant 2026.9.0+**
   本集成最低兼容 Home Assistant 2026.9.0，使用原生子条目 API 与 probatio schema。
 
-> **[ACTION REQUIRED]** 1.2.x 不能直达 2.0.0。请先升级到 1.3.x 完成自动迁移，再升级到 2.0.0；2.0.0 不再内置 v1 迁移层。
+> **[ACTION REQUIRED]** 1.2.x 不能直达 2.0.0。请先升级到 1.3.x 完成自动迁移，再升级到 2.0.0；2.0.0 不再内置 v1 迁移层。升级路径详见 [DOCS_CN.md](md/DOCS_CN.md)。
