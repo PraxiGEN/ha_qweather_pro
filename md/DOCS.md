@@ -92,18 +92,18 @@ Replace `<city>` with the entity ID created for that location. The card supports
 
 <a href="../img/和风天气卡片-深色.jpeg"><img src="../img/和风天气卡片-深色.jpeg" alt="QWeather Pro Card, dark theme" width="300"></a>
 
-### Flatwhite Weather Card
+### Glass Weather Card
 
-New in 2.0.0: a Liquid Glass weather card bundled with the integration and available whenever `custom_ui` is enabled. It also works with any Home Assistant `weather` entity; to use it outside QWeather Pro, download `flatwhite-weather-card.js` from the Release assets and add it as a module Lovelace resource.
+Added in 2.0.0 as Flatwhite Weather Card and renamed in 2.0.1: a Liquid Glass weather card bundled with the integration and available whenever `custom_ui` is enabled. It also works with any Home Assistant `weather` entity; to use it outside QWeather Pro, download `glass-weather-card.js` from the Release assets and add it as a module Lovelace resource.
 
 ```yaml
-type: custom:flatwhite-weather-card
+type: custom:glass-weather-card
 entity: weather.qweather_pro_<city>_weather
 ```
 
 | Wide (dark) | Narrow (light) | Narrow (weather backdrop) |
 | --- | --- | --- |
-| [![Flatwhite Weather Card, wide dark](../img/Flatwhite-宽版-深色.jpeg)](../img/Flatwhite-宽版-深色.jpeg) | [![Flatwhite Weather Card, narrow light](../img/Flatwhite-窄版-白背景.jpeg)](../img/Flatwhite-窄版-白背景.jpeg) | [![Flatwhite Weather Card, narrow backdrop](../img/Flatwhite-窄版-背景.jpeg)](../img/Flatwhite-窄版-背景.jpeg) |
+| [![Glass Weather Card, wide dark](../img/Flatwhite-宽版-深色.jpeg)](../img/Flatwhite-宽版-深色.jpeg) | [![Glass Weather Card, narrow light](../img/Flatwhite-窄版-白背景.jpeg)](../img/Flatwhite-窄版-白背景.jpeg) | [![Glass Weather Card, narrow backdrop](../img/Flatwhite-窄版-背景.jpeg)](../img/Flatwhite-窄版-背景.jpeg) |
 
 **Layout**
 
@@ -120,7 +120,7 @@ entity: weather.qweather_pro_<city>_weather
 | `air_quality_entity` | `sensor.*` | Optional AQI sensor; defaults to the auto-detected companion sensor `sensor.<base>_air_quality` / `sensor.<base>_aqi` |
 | `details_style` | `auto` (default), `tiles`, `capsules` | `auto` uses capsules at ≤640 px container width and 2×2 tiles on wider cards |
 | `appearance` | `auto` (default), `light`, `dark` | Follow the Home Assistant theme, or force light / dark |
-| `backdrop` | `stone`, `coffee`, `sky`, `weather` | Optional Flatwhite page backdrop behind the glass; omit for none. `weather` follows the condition and time of day |
+| `backdrop` | `stone`, `coffee`, `sky`, `weather` | Optional page backdrop behind the glass; omit for none. `weather` follows the condition and time of day |
 | `effects` | `full` (default), `reduced` | `reduced` removes blur and layered shadows for weaker GPUs |
 
 The card reads forecasts through `weather.get_forecasts`. Weather warnings, the precipitation briefing and lifestyle indices are loaded from QWeather Pro companion sensors and the `qweather_pro.get_weather` service; other integrations simply omit those blocks when the data is unavailable.
