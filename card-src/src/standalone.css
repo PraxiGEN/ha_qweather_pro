@@ -1,0 +1,755 @@
+/*
+ * Standalone additions on top of the original card CSS.
+ * The host becomes the positioning context for the optional page backdrop
+ * (`backdrop: stone | coffee | sky`), painted behind the glass so the panel has
+ * something to blur and refract — the gradients mirror Flatwhite's home.css.
+ */
+:host {
+  position: relative;
+  isolation: isolate;
+  /* The original card lived inside a fixed-height tile of the home dashboard, so
+   * weather.css stretches it with height: 100%. Standalone in HA a card must size
+   * to its content: in panel views the card host is given the full viewport height,
+   * which would scatter the hourly strip and daily list across the empty space. */
+  height: auto;
+}
+.weather {
+  height: auto;
+}
+
+.card-backdrop {
+  position: absolute;
+  inset: 0;
+  border-radius: 34px;
+  pointer-events: none;
+}
+.card-backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(250, 248, 244, .34) 0%, rgba(250, 248, 244, .08) 34%, rgba(250, 248, 244, 0) 100%);
+}
+.card-backdrop.dark::after {
+  background: linear-gradient(180deg, rgba(14, 9, 6, .5) 0%, rgba(14, 9, 6, .28) 40%, rgba(14, 9, 6, .38) 100%);
+}
+.card-backdrop.stone {
+  background:
+    radial-gradient(90% 70% at 30% 0%, #f4f1ec 0%, transparent 60%),
+    radial-gradient(80% 80% at 100% 100%, #a39d94 0%, transparent 70%),
+    linear-gradient(160deg, #dcd7cf, #b9b3aa);
+}
+.card-backdrop.dark.stone {
+  background:
+    radial-gradient(90% 70% at 30% 0%, #4d443d 0%, transparent 60%),
+    radial-gradient(80% 80% at 100% 100%, #110d0b 0%, transparent 70%),
+    linear-gradient(160deg, #2e2824, #191512);
+}
+.card-backdrop.coffee {
+  background:
+    radial-gradient(75% 60% at 18% 0%, #fbf1e4 0%, transparent 62%),
+    radial-gradient(60% 55% at 92% 100%, #b98a62 0%, transparent 70%),
+    linear-gradient(165deg, #e6d3bc, #c9a585);
+}
+.card-backdrop.dark.coffee {
+  background:
+    radial-gradient(70% 55% at 20% 0%, rgba(201, 142, 84, .42) 0%, transparent 62%),
+    radial-gradient(65% 60% at 95% 100%, #4a2a1b 0%, transparent 70%),
+    radial-gradient(50% 45% at 70% 35%, rgba(120, 70, 40, .35) 0%, transparent 70%),
+    linear-gradient(165deg, #2d1e16, #130c08);
+}
+.card-backdrop.sky, .card-backdrop.weather {
+  background:
+    radial-gradient(58% 64% at 12% 14%, var(--c1) 0%, transparent 70%),
+    radial-gradient(52% 60% at 88% 10%, var(--c2) 0%, transparent 70%),
+    radial-gradient(64% 70% at 84% 92%, var(--c3) 0%, transparent 72%),
+    radial-gradient(56% 60% at 8% 96%, var(--c4) 0%, transparent 70%),
+    var(--c0);
+}
+
+/* qweather_pro reports real precipitation (e.g. "10 mm"); keep the label on one
+ * line so the daily rows stay aligned. At narrow widths the original 36px column
+ * is just shy of the text width, so give it a little more room. */
+.drain {
+  white-space: nowrap;
+}
+@container (max-width: 380px) {
+  .day {
+    grid-template-columns: 44px 26px 42px 26px minmax(40px, 1fr) 26px;
+  }
+}
+
+/* Sliding facts row additions: Beaufort scale suffix inside the wind pill,
+ * warning pill tinted by its colour, ellipsis for the long warning / briefing
+ * text, and sunrise/sunset pills that only appear on vertical cards where the
+ * right-hand sun strip is hidden. */
+.fact small {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.fact.warn {
+  color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 14%, var(--well));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--warn) 38%, transparent);
+}
+.dark .fact.warn { color: color-mix(in srgb, var(--warn) 72%, #fff); }
+.fact.warn ha-icon { color: var(--warn); }
+.fact.warn span, .fact.brief span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fact.warn span { max-width: 11em; }
+.fact.brief span { max-width: 14em; }
+/* Warning and briefing pills are buttons that open a detail popup. */
+.fact-open {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+}
+.fact-open ha-icon.fact-more {
+  --mdc-icon-size: 15px;
+  margin-left: -3px;
+  opacity: .6;
+}
+.fact.warn.fact-open ha-icon.fact-more { color: currentColor; }
+@media (hover: hover) {
+  .fact-open:hover { background: var(--well-hover); }
+  .fact.warn.fact-open:hover { background: color-mix(in srgb, var(--warn) 20%, var(--well)); }
+}
+.fact-open:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+@container (min-width: 641px) {
+  /* With lifestyle indices taking the wide sidebar footer, the sun strip no
+   * longer renders there, so sunrise / sunset pills stay available in the row. */
+  .weather:not(.has-life) .fact-sun { display: none; }
+}
+
+/* Extra conditions (standalone addition): air quality, feels like, pressure,
+ * visibility (plus dew point / cloud cover fillers). Wide panels show them as
+ * 2×2 detail tiles to the right of the "now" block, Apple-Weather style; narrow
+ * cards keep them in the same spot but restyle them as compact icon + value
+ * pills (see the max-width container query below) so the empty space right of
+ * the temperature is used instead of widening the card. */
+.details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  min-width: 0;
+}
+.detail {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 8px 12px 9px;
+  border-radius: 16px;
+  background: var(--well);
+  box-shadow: inset 0 0 0 1px var(--rim-low);
+  font-variant-numeric: tabular-nums;
+}
+.dlabel {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dlabel ha-icon {
+  --mdc-icon-size: 14px;
+  flex: none;
+}
+.dval {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -.02em;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.dval small {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+.aqi-level {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.25;
+  padding: 1px 6px 2px;
+  border-radius: 999px;
+  white-space: nowrap;
+  color: var(--aqi);
+  background: color-mix(in srgb, var(--aqi) 16%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--aqi) 32%, transparent);
+}
+.dark .aqi-level {
+  color: color-mix(in srgb, var(--aqi) 68%, #fff);
+  background: color-mix(in srgb, var(--aqi) 24%, transparent);
+}
+.aqi-bar {
+  position: relative;
+  height: 4px;
+  margin-top: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #32b857 0%, #d7c11a 22%, #ef9a1a 40%, #e5483c 58%, #b055d6 80%, #b23a48 100%);
+  opacity: .9;
+}
+.aqi-dot {
+  position: absolute;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 1.5px rgba(0, 0, 0, .28), 0 1px 3px rgba(0, 0, 0, .35);
+}
+
+/* Right column: the week list plus the footer — lifestyle index chips when the
+ * integration reports them (qweather_pro), otherwise the sunrise / sunset /
+ * daylight strip. Vertical cards hide the whole footer; cards wider than 640px
+ * show it under the week list. */
+.side { min-width: 0; }
+.aside { display: none; }
+.life {
+  display: flex;
+  gap: 2px;
+  min-width: 0;
+  overflow: hidden;
+  padding: 5px 6px;
+  border-radius: 22px;
+  background: var(--well);
+  box-shadow: inset 0 0 0 1px var(--rim-low);
+}
+.life-chip {
+  flex: 1 1 0;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
+  color: var(--fg);
+  text-align: left;
+}
+@media (hover: hover) {
+  .life-chip:hover { background: var(--well-hover); }
+}
+.life-chip:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.life-chip > ha-icon { --mdc-icon-size: 18px; color: var(--water); }
+.life-chip-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.life-chip-title {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.life-chip-brf { font-size: 12.5px; font-weight: 650; line-height: 1.2; white-space: nowrap; }
+.sun {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 10px 8px;
+  border-radius: 22px;
+  background: var(--well);
+  box-shadow: inset 0 0 0 1px var(--rim-low);
+}
+.sunit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+.slabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.slabel ha-icon { --mdc-icon-size: 15px; }
+.sval {
+  font-size: 14.5px;
+  font-weight: 650;
+  letter-spacing: -.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+@container (min-width: 641px) {
+  .side {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .aside {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* `details_style: capsules` — opt-in alternative to the 2×2 labelled tiles:
+   * compact icon + value pills (label hidden, shown as a tooltip) stacked beside
+   * the "now" block, the same vocabulary as the wind / humidity / UV facts and
+   * the vertical card layout. The facts row spans the full width below. */
+  .weather.capsules .left {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "now details"
+      "facts facts"
+      "hours hours";
+    column-gap: 12px;
+    row-gap: 16px;
+    align-items: center;
+  }
+  .weather.capsules .now { grid-area: now; }
+  .weather.capsules .facts { grid-area: facts; }
+  .weather.capsules .hours { grid-area: hours; align-self: end; }
+  .details.capsules {
+    grid-area: details;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-self: end;
+    gap: 5px;
+  }
+  .details.capsules .detail {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 4px;
+    padding: 4px 8px 4px 6px;
+    border-radius: 999px;
+  }
+  .details.capsules .dlabel {
+    gap: 0;
+    overflow: visible;
+  }
+  .details.capsules .dlabel span { display: none; }
+  .details.capsules .dlabel ha-icon { --mdc-icon-size: 15px; }
+  .details.capsules .detail.aqi .dlabel ha-icon { color: var(--aqi); }
+  .dark .details.capsules .detail.aqi .dlabel ha-icon { color: color-mix(in srgb, var(--aqi) 68%, #fff); }
+  .details.capsules .dval {
+    font-size: 12px;
+    gap: 3px;
+    line-height: 1.15;
+  }
+  .details.capsules .dval small { font-size: 10px; }
+  .details.capsules .aqi-level {
+    font-size: 10px;
+    padding: 0 5px 1px;
+  }
+  .details.capsules .aqi-bar { display: none; }
+}
+
+@container (min-width: 740px) and (max-width: 1099px) {
+  /* Between the vertical and the full wide layout the 2×2 tiles move beside the
+   * temperature block (same slot as the capsules) instead of sitting under the
+   * facts row: the labels shrink so the two columns fit the narrower card. */
+  .left {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "now details"
+      "facts facts"
+      "hours hours";
+    column-gap: 12px;
+    row-gap: 16px;
+    align-items: center;
+  }
+  .now { grid-area: now; }
+  .facts { grid-area: facts; }
+  .hours { grid-area: hours; align-self: end; }
+  .details { grid-area: details; justify-self: end; align-self: center; }
+
+  /* Tiles: the 1fr column beside the 2×2 is narrower than the full now block,
+   * so the icon and temperature scale down a notch with the card width instead
+   * of changing the two-column ratio. */
+  .weather:not(.capsules) .now { gap: clamp(8px, 1.2cqw, 14px); }
+  .weather:not(.capsules) .glyph {
+    width: clamp(58px, 8.1cqw, 72px);
+    height: clamp(58px, 8.1cqw, 72px);
+  }
+  .weather:not(.capsules) .glyph ha-icon { --mdc-icon-size: clamp(52px, 7.3cqw, 64px); }
+  .weather:not(.capsules) .temp { font-size: clamp(50px, 7.2cqw, 56px); }
+  .weather:not(.capsules) .cond { font-size: 16px; }
+
+  .details:not(.capsules) {
+    gap: clamp(6px, .8cqw, 8px);
+    width: clamp(162px, 21.5cqw, 232px);
+  }
+  .details:not(.capsules) .detail {
+    gap: 3px;
+    padding: clamp(6px, .9cqw, 8px) clamp(6px, .9cqw, 9px);
+    border-radius: 14px;
+  }
+  .details:not(.capsules) .dlabel {
+    gap: clamp(2px, .3cqw, 3px);
+    font-size: clamp(10px, 1.1cqw, 11px);
+  }
+  .details:not(.capsules) .dlabel ha-icon { --mdc-icon-size: clamp(12px, 1.6cqw, 14px); }
+  .details:not(.capsules) .dval {
+    gap: 3px;
+    font-size: clamp(14px, 1.9cqw, 16px);
+  }
+  .details:not(.capsules) .dval small { font-size: clamp(10px, 1.3cqw, 11px); }
+  .details:not(.capsules) .aqi-level {
+    font-size: clamp(9px, 1.2cqw, 10px);
+    padding: 0 4px 1px;
+  }
+  .details:not(.capsules) .aqi-bar {
+    height: 3px;
+    margin-top: 1px;
+  }
+  .details:not(.capsules) .aqi-dot {
+    width: 6px;
+    height: 6px;
+    margin: -3px 0 0 -3px;
+  }
+}
+
+@container (min-width: 1100px) {
+  .left {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 248px;
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas:
+      "now details"
+      "facts facts"
+      "hours hours";
+    column-gap: 22px;
+    row-gap: 16px;
+    align-items: start;
+  }
+  .weather.capsules .left { grid-template-columns: minmax(0, 1fr) 248px; }
+  .now { grid-area: now; }
+  .facts { grid-area: facts; }
+  .details { grid-area: details; align-self: center; }
+  .hours { grid-area: hours; align-self: end; margin-top: 0; }
+
+  /* Capsules: a compact 2×2 cluster of icon + value pills, right-aligned beside the
+   * "now" block instead of the full-width 2×2 labelled tiles. */
+  .details.capsules {
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    gap: 6px 8px;
+    justify-content: end;
+    align-content: center;
+  }
+  .details.capsules .detail { padding: 6px 11px 6px 8px; }
+  .details.capsules .dlabel ha-icon { --mdc-icon-size: 16px; }
+  .details.capsules .dval {
+    font-size: 13.5px;
+    gap: 4px;
+  }
+  .details.capsules .dval small { font-size: 11px; }
+  .details.capsules .aqi-level {
+    font-size: 10.5px;
+    padding: 1px 6px 2px;
+  }
+
+  /* Slightly tighter day rows so the 6-day list and sun strip stay close to
+   * the height of the left column. */
+  .day { padding: 6px 4px; }
+}
+
+/* Vertical cards — the same ≤640px container breakpoint where weather.css
+ * stacks the two columns into one. `details_style: capsules` (and `auto` at this
+ * narrow width) swaps the extra conditions for compact icon + value pills beside
+ * the temperature (label hidden), matching the humidity / UV vocabulary. The
+ * `tiles` style keeps the labelled 2×2 tiles as a full-width row between the
+ * facts row and the hourly strip, exactly like the 641–1099px layout, so the
+ * editor choice applies at every width. */
+@container (max-width: 640px) {
+  /* Compact icon + value pills for the height of the card: always for the
+   * explicit `capsules` style and for `auto` at this narrow breakpoint (while
+   * `auto` keeps the 2×2 tiles on wider cards). The pills sit on the right edge
+   * of the card, level with the temperature block, so the weather icon's left
+   * margin equals the pills' right margin (the card padding on both sides —
+   * visually balanced outer margins, same as the 641–1099px capsule layout).
+   * The glyph box is slightly wider than the icon centred inside it, so the
+   * pill column is inset by that same sliver to make the two optical margins
+   * match exactly. Forced `tiles` keeps the labelled 2×2 tiles as a full-width
+   * row between the facts row and the hourly strip, like the 641–1099px
+   * layout, so the editor choice applies at every width. */
+  .weather:is(.capsules, .auto) .left {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "now details"
+      "facts facts"
+      "hours hours";
+    column-gap: 0;
+    row-gap: 16px;
+    align-items: center;
+  }
+  .weather:is(.capsules, .auto) .now {
+    grid-area: now;
+    gap: clamp(8px, 2.6cqw, 18px);
+    min-width: 0;
+  }
+  .weather:is(.capsules, .auto) .glyph {
+    width: clamp(52px, 17cqw, 84px);
+    height: clamp(52px, 17cqw, 84px);
+  }
+  .weather:is(.capsules, .auto) .glyph ha-icon { --mdc-icon-size: clamp(46px, 15.4cqw, 76px); }
+  .weather:is(.capsules, .auto) .temp { font-size: clamp(48px, 15cqw, 64px); }
+  .weather:is(.capsules, .auto) .cond { font-size: clamp(13.5px, 3.8cqw, 18px); }
+  .weather:is(.capsules, .auto) .range { font-size: clamp(12px, 3.2cqw, 14px); }
+  .weather:is(.capsules, .auto) .details {
+    grid-area: details;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-self: end;
+    align-self: center;
+    gap: 5px;
+    margin-right: calc((clamp(52px, 17cqw, 84px) - clamp(46px, 15.4cqw, 76px)) / 2);
+  }
+  .weather:is(.capsules, .auto) .facts { grid-area: facts; }
+  .weather:is(.capsules, .auto) .hours { grid-area: hours; }
+  .weather:is(.capsules, .auto) .details .detail {
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 8px 4px 6px;
+    border-radius: 999px;
+  }
+  .weather:is(.capsules, .auto) .details .dlabel {
+    gap: 0;
+    overflow: visible;
+  }
+  .weather:is(.capsules, .auto) .details .dlabel span { display: none; }
+  .weather:is(.capsules, .auto) .details .dlabel ha-icon { --mdc-icon-size: 15px; }
+  .weather:is(.capsules, .auto) .details .detail.aqi .dlabel ha-icon { color: var(--aqi); }
+  .dark .weather:is(.capsules, .auto) .details .detail.aqi .dlabel ha-icon { color: color-mix(in srgb, var(--aqi) 68%, #fff); }
+  .weather:is(.capsules, .auto) .details .dval {
+    font-size: 12px;
+    gap: 3px;
+    line-height: 1.15;
+  }
+  .weather:is(.capsules, .auto) .details .dval small { font-size: 10px; }
+  .weather:is(.capsules, .auto) .details .aqi-level {
+    font-size: 10px;
+    padding: 0 5px 1px;
+  }
+  .weather:is(.capsules, .auto) .details .aqi-bar { display: none; }
+}
+
+/* Detail popup opened by the warning and precipitation-briefing pills. It is a
+ * native <dialog> so the top layer escapes the card's container queries and
+ * overflow; the light/dark class brings the palette variables along. */
+.fact-dialog {
+  width: min(420px, calc(100vw - 32px));
+  max-width: none;
+  max-height: min(620px, calc(100vh - 48px));
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 26px;
+  color: var(--fg);
+  box-shadow: 0 28px 70px -24px var(--drop), 0 2px 10px -4px var(--contact), inset 0 0 0 1px var(--rim-soft);
+  -webkit-backdrop-filter: blur(28px) saturate(170%);
+  backdrop-filter: blur(28px) saturate(170%);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+.fact-dialog:focus { outline: none; }
+.fact-dialog.light { background: rgba(252, 250, 247, .94); }
+.fact-dialog.dark { background: rgba(38, 29, 24, .94); }
+.fact-dialog::backdrop {
+  background: rgba(12, 16, 22, .32);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+.fact-dialog.dark::backdrop { background: rgba(0, 0, 0, .52); }
+@media (prefers-reduced-motion: no-preference) {
+  .fact-dialog[open] { animation: sheet-in .18s ease-out; }
+}
+@keyframes sheet-in {
+  from { opacity: 0; transform: translateY(8px) scale(.98); }
+}
+
+.sheet { display: flex; flex-direction: column; gap: 14px; padding: 18px 18px 20px; }
+.sheet-head { display: flex; align-items: flex-start; gap: 12px; }
+.sheet-glyph {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  color: var(--accent, var(--water));
+  background: color-mix(in srgb, var(--accent, var(--water)) 15%, var(--well));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent, var(--water)) 30%, transparent);
+}
+.sheet-glyph ha-icon { --mdc-icon-size: 22px; }
+.sheet-titles { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; padding-top: 1px; }
+.sheet-title { margin: 0; font-size: 15px; font-weight: 680; line-height: 1.35; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.sheet-sub { margin: 0; font-size: 12px; font-weight: 600; color: var(--muted); }
+.sheet-close {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  margin: -4px -4px 0 0;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--well);
+  color: var(--muted);
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .sheet-close:hover { background: var(--well-hover); color: var(--fg); }
+}
+.sheet-close ha-icon { --mdc-icon-size: 18px; }
+.sheet-meta { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; }
+.sheet-meta-item { display: flex; gap: 5px; min-width: 0; }
+.sheet-meta-item .k { color: var(--muted); flex: none; }
+.sheet-meta-item .v { font-weight: 600; color: var(--fg); overflow-wrap: anywhere; }
+.sheet-text { margin: 0; font-size: 13.5px; line-height: 1.65; white-space: pre-line; overflow-wrap: anywhere; }
+.sheet-summary { margin: 0; font-size: 15px; font-weight: 650; line-height: 1.5; overflow-wrap: anywhere; }
+.sheet-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 11px 12px;
+  border-radius: 14px;
+  background: var(--well);
+  box-shadow: inset 0 0 0 1px var(--rim-low);
+}
+.sheet-section h4 { margin: 0; font-size: 11.5px; font-weight: 700; letter-spacing: .04em; color: var(--muted); }
+.sheet-chart-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 12px 9px;
+  border-radius: 14px;
+  background: var(--well);
+  box-shadow: inset 0 0 0 1px var(--rim-low);
+}
+.sheet-chart {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  align-items: end;
+  gap: 2px;
+  height: 64px;
+}
+.sheet-bar-col { display: flex; align-items: flex-end; height: 100%; }
+.sheet-bar { display: block; width: 100%; min-height: 2px; border-radius: 3px 3px 1px 1px; background: var(--water); }
+.sheet-bar.zero { background: var(--track); }
+.sheet-axis {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.sheet-note { margin: 0; font-size: 11.5px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* Lifestyle index list inside the shared detail dialog. */
+.life-list { display: flex; flex-direction: column; gap: 8px; }
+.life-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--well);
+  box-shadow: inset 0 0 0 1px var(--rim-low);
+}
+.life-row.active {
+  background: color-mix(in srgb, var(--water) 10%, var(--well));
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--water) 45%, transparent);
+}
+.life-row-head { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.life-row-head ha-icon { --mdc-icon-size: 17px; flex: none; color: var(--water); }
+.life-name { font-size: 13px; font-weight: 680; letter-spacing: -.01em; min-width: 0; }
+.life-badge {
+  margin-left: auto;
+  flex: none;
+  padding: 1px 7px 2px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+  color: var(--water);
+  background: color-mix(in srgb, var(--water) 14%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--water) 28%, transparent);
+}
+.dark .life-badge { color: color-mix(in srgb, var(--water) 72%, #fff); }
+.life-desc { margin: 0; font-size: 12.5px; line-height: 1.55; color: var(--muted); overflow-wrap: anywhere; }
+
+/* Missing optional blocks (no facts / details / hourly / daily+sun data): drop
+ * their grid rows and columns so nothing but zero-height empty space is left
+ * behind. In the flex layouts these grid-template-* declarations have no effect. */
+.weather.no-side { grid-template-columns: minmax(0, 1fr); }
+.weather.no-facts .left {
+  grid-template-areas:
+    "now details"
+    "hours hours";
+  grid-template-rows: none;
+  align-content: start;
+}
+.weather.no-hours .left {
+  grid-template-areas:
+    "now details"
+    "facts facts";
+  grid-template-rows: none;
+  align-content: start;
+}
+.weather.no-facts.no-hours .left {
+  grid-template-areas: "now details";
+  grid-template-rows: none;
+}
+.weather.no-details .left {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "now"
+    "facts"
+    "hours";
+  grid-template-rows: none;
+  align-content: start;
+}
+.weather.no-details.no-facts .left {
+  grid-template-areas:
+    "now"
+    "hours";
+}
+.weather.no-details.no-hours .left {
+  grid-template-areas:
+    "now"
+    "facts";
+}
+.weather.no-details.no-facts.no-hours .left {
+  grid-template-areas: "now";
+}
