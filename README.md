@@ -8,11 +8,11 @@
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/PraxiGEN/ha_qweather_pro/blob/main/LICENSE)
 [![Marketplace](https://img.shields.io/badge/Marketplace-Available-blue.svg)](https://www.hacs.xyz/docs/marketplace/)
 
-<img src="img/Flatwhite-宽版-深色.jpeg" alt="Flatwhite Weather Card on a Home Assistant dashboard" width="100%">
+<img src="img/Flatwhite-宽版-深色.jpeg" alt="Glass Weather Card on a Home Assistant dashboard" width="100%">
 
 ## A deeply customized advanced QWeather (HeWeather) integration for Home Assistant.
 
-Uses a one-account-entry architecture with one location subentry per city, plus JWT (EdDSA) authentication and two bundled weather cards: the native SVG QWeather Pro Card and the Liquid Glass Flatwhite Weather Card.
+Uses a one-account-entry architecture with one location subentry per city, plus JWT (EdDSA) authentication and two bundled weather cards: the native SVG QWeather Pro Card and the Glass Weather Card (Liquid Glass style).
 
 ## ✨ Core Features
 
@@ -30,7 +30,7 @@ Uses a one-account-entry architecture with one location subentry per city, plus 
 ### Performance
 
 - Backend: DataUpdateCoordinator with concurrent requests and smart caching to minimize API usage.
-- Frontend: no third-party chart libraries — QWeather Pro Card renders temperature trends with native SVG, and Flatwhite Weather Card ships as a self-contained Lit bundle.
+- Frontend: no third-party chart libraries — QWeather Pro Card renders temperature trends with native SVG, and Glass Weather Card ships as a self-contained Lit bundle.
 
 ### Data
 
@@ -41,7 +41,7 @@ Uses a one-account-entry architecture with one location subentry per city, plus 
 ### Visuals
 
 - **QWeather Pro Card** (`custom:qweather-pro-card`): native SVG card with list / chart styles, 7-day and 24-hour forecast switching, and mouse-wheel zoom plus panning on the hourly chart.
-- **Flatwhite Weather Card** (`custom:flatwhite-weather-card`, new in 2.0.0): Liquid Glass card with a responsive wide / narrow layout, hourly strip, six-day shared-scale temperature-range bars, weather-warning and precipitation-briefing popups, lifestyle-index strip and popup, plus a visual editor for appearance, backdrop, details style and reduced effects. Works with any Home Assistant weather entity.
+- **Glass Weather Card** (`custom:glass-weather-card`, renamed in 2.0.1): Liquid Glass card with a responsive wide / narrow layout, hourly strip, six-day shared-scale temperature-range bars, weather-warning and precipitation-briefing popups, lifestyle-index strip and popup, plus a visual editor for appearance, backdrop, details style and reduced effects. Works with any Home Assistant weather entity.
 - **Optional detail popup:** when `custom_more_info` is enabled on a location, replaces HA's native more-info dialog with lifestyle indices and full alert details.
 - See [Dashboard Cards](md/DOCS.md) for screenshots and configuration options.
 
@@ -70,7 +70,7 @@ Or manually:
 
 1. Download the latest release from [GitHub Releases](https://github.com/PraxiGEN/ha_qweather_pro/releases/latest):
    - `qweather_pro.zip` — the integration, including the bundled cards.
-   - `flatwhite-weather-card.js` — the standalone card asset for use without QWeather Pro.
+   - `glass-weather-card.js` — the standalone card asset for use without QWeather Pro.
 2. Extract and place `custom_components/qweather_pro` into the Home Assistant `custom_components` directory.
 3. Restart Home Assistant.
 4. Go to **Settings > Devices & Services > Add Integration**, search for **QWeather Pro**, and add it.
@@ -85,7 +85,7 @@ Or manually:
 This project was optimized with AI assistance and deeply refactored from the original project:
 [dscao/qweather](https://github.com/dscao/qweather)
 
-The bundled **Flatwhite Weather Card** is a standalone Lit reimplementation of the weather card from [flatwhiteflow/flatwhite-ha](https://github.com/flatwhiteflow/flatwhite-ha) (MIT); attribution is kept in the built asset.
+The bundled **Glass Weather Card** is a standalone Lit reimplementation inspired by the weather card from [flatwhiteflow/flatwhite-ha](https://github.com/flatwhiteflow/flatwhite-ha) (MIT); attribution is kept in the built asset.
 
 ## 📜 Disclaimer
 
