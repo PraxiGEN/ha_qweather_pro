@@ -171,3 +171,25 @@ async def test_setup_entry_builds_per_location_coordinators(hass):
     info = coordinator.device_info
     identifiers = info["identifiers"] if isinstance(info, dict) else info.identifiers
     assert identifiers == {("qweather_pro", subentry_id)}
+
+
+def test_frontend_js_names_include_flatwhite_card_for_custom_ui():
+    """启用 custom_ui 时注入 Flatwhite Weather 卡片；其他选项不注入卡片."""
+    from types import SimpleNamespace
+
+    from custom_components.qweather_pro import _frontend_js_names
+    from custom_components.qweather_pro.const import (
+        CONF_CUSTOM_MORE_INFO,
+        CONF_CUSTOM_UI,
+    )
+
+    assert _frontend_js_names([SimpleNamespace(data={CONF_CUSTOM_UI: True})]) == [
+        "qweather-pro-card.js",
+        "qweather-pro-i18n.js",
+        "flatwhite-weather-card.js",
+    ]
+    assert _frontend_js_names([SimpleNamespace(data={CONF_CUSTOM_MORE_INFO: True})]) == [
+        "qweather-pro-more-info.js",
+        "qweather-pro-i18n.js",
+    ]
+    assert _frontend_js_names([SimpleNamespace(data={})]) == []
