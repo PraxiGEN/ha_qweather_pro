@@ -34,7 +34,7 @@ jobs:
         run: test -s custom_components/qweather_pro/www/flatwhite-weather-card.js
 
       - name: Upload card bundle
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: flatwhite-weather-card
           path: custom_components/qweather_pro/www/flatwhite-weather-card.js
