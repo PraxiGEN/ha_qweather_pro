@@ -1,6 +1,6 @@
 # 使用指南 (Documentation)
 
-适用于和风天气 Pro 2.0.0 及以上版本。最低 Home Assistant 版本：**2026.9.0**。
+适用于和风天气 Pro 2.0.0 及以上版本。最低 Home Assistant 版本：**2026.9.0**。截图可点击查看大图。
 
 ## 配置模型
 
@@ -11,7 +11,7 @@
 - 凭据只需填写一次。新增城市在账号条目页完成；修改某个城市通过对应子条目的「配置」。
 - 账号凭据在主条目用「重新配置」修改；位置选项在子条目用「配置」修改。
 
-![QWeather Pro 集成条目页：账号条目下的位置子条目](../img/条目页面.jpeg)
+<a href="../img/条目页面.jpeg"><img src="../img/条目页面.jpeg" alt="QWeather Pro 集成条目页：账号条目下的位置子条目" width="100%"></a>
 
 ## ⚙️ 配置
 
@@ -39,6 +39,10 @@
    - 私钥在本地生成并保存，界面只展示公钥。
 4. 从搜索结果中选择城市。完成后即创建账号条目及其首个位置子条目。
 
+| 添加账号与首个位置 | JWT 认证 | 确认城市 |
+| --- | --- | --- |
+| <a href="../img/和风天气集成添加界面.jpeg"><img src="../img/和风天气集成添加界面.jpeg" alt="添加账号与首个位置表单" width="240"></a> | <a href="../img/和风天气JWT认证界面.jpeg"><img src="../img/和风天气JWT认证界面.jpeg" alt="JWT 认证步骤" width="240"></a> | <a href="../img/和风天气确认城市位置界面.jpeg"><img src="../img/和风天气确认城市位置界面.jpeg" alt="确认城市位置" width="240"></a> |
+
 ### 3. 新增或修改位置子条目
 
 - 在**设置 > 设备与服务**中打开 QWeather Pro 条目，通过位置子条目入口添加其他城市；搜索后从结果中选择，重复位置会被拒绝。
@@ -50,11 +54,11 @@
   - 覆盖原生详情弹窗（`custom_more_info`）。
 - 位置本身不可编辑。需要更换城市时，请删除该子条目后重新添加。
 
-![位置子条目的「修改选项」对话框](../img/选项流页面.jpeg)
+<a href="../img/选项流页面.jpeg"><img src="../img/选项流页面.jpeg" alt="位置子条目的「修改选项」对话框" width="400"></a>
 
 每个位置子条目会生成一个天气设备及配套传感器（降水简报、空气质量、气象预警、实时温湿度、天气概况等）：
 
-![位置设备页面：天气实体与配套传感器](../img/服务页面.jpeg)
+<a href="../img/服务页面.jpeg"><img src="../img/服务页面.jpeg" alt="位置设备页面：天气实体与配套传感器" width="100%"></a>
 
 ### 4. 重新配置账号（主条目）
 
@@ -86,7 +90,7 @@ entity: weather.qweather_pro_<城市名>_weather
 
 请将 `<城市名>` 替换为该位置实际生成的实体 ID。卡片支持列表 / 曲线两种样式、7 日与 24 小时预报切换，以及逐小时图的滚轮缩放与平移。
 
-![QWeather Pro 卡片（深色）](../img/和风天气卡片-深色.jpeg)
+<a href="../img/和风天气卡片-深色.jpeg"><img src="../img/和风天气卡片-深色.jpeg" alt="QWeather Pro 卡片（深色）" width="300"></a>
 
 ### Flatwhite Weather Card
 
@@ -99,7 +103,7 @@ entity: weather.qweather_pro_<城市名>_weather
 
 | 宽版（深色） | 窄版（浅色） | 窄版（天气背景） |
 | --- | --- | --- |
-| ![Flatwhite Weather Card，宽版深色](../img/Flatwhite-宽版-深色.jpeg) | ![Flatwhite Weather Card，窄版浅色](../img/Flatwhite-窄版-白背景.jpeg) | ![Flatwhite Weather Card，窄版天气背景](../img/Flatwhite-窄版-背景.jpeg) |
+| [![Flatwhite Weather Card，宽版深色](../img/Flatwhite-宽版-深色.jpeg)](../img/Flatwhite-宽版-深色.jpeg) | [![Flatwhite Weather Card，窄版浅色](../img/Flatwhite-窄版-白背景.jpeg)](../img/Flatwhite-窄版-白背景.jpeg) | [![Flatwhite Weather Card，窄版天气背景](../img/Flatwhite-窄版-背景.jpeg)](../img/Flatwhite-窄版-背景.jpeg) |
 
 **布局**
 
