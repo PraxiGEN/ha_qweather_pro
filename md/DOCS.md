@@ -1,6 +1,6 @@
 # Documentation (Usage Guide)
 
-Applies to QWeather Pro 2.0.0 and later. Minimum Home Assistant version: **2026.9.0**.
+Applies to QWeather Pro 2.0.0 and later. Minimum Home Assistant version: **2026.9.0**. Screenshots can be clicked to open the full-size image.
 
 ## Configuration Model
 
@@ -11,7 +11,7 @@ Applies to QWeather Pro 2.0.0 and later. Minimum Home Assistant version: **2026.
 - Credentials are entered once. Add more cities from the account entry page; edit each city through its Configure dialog.
 - Account credentials are changed with **Reconfigure** on the account entry; location options are changed with **Configure** on the subentry.
 
-![QWeather Pro integration page with the account entry and location subentries](../img/条目页面.jpeg)
+<a href="../img/条目页面.jpeg"><img src="../img/条目页面.jpeg" alt="QWeather Pro integration page with the account entry and location subentries" width="100%"></a>
 
 ## ⚙️ Configuration
 
@@ -39,6 +39,10 @@ Go to the [QWeather Console](https://console.qweather.com):
    - The private key is generated and stored locally; only the public key is shown.
 4. Choose the city from the search results. This creates the account entry and its first location subentry.
 
+| Add account and first location | JWT authentication | Confirm city |
+| --- | --- | --- |
+| <a href="../img/和风天气集成添加界面.jpeg"><img src="../img/和风天气集成添加界面.jpeg" alt="Add account and first location form" width="240"></a> | <a href="../img/和风天气JWT认证界面.jpeg"><img src="../img/和风天气JWT认证界面.jpeg" alt="JWT authentication step" width="240"></a> | <a href="../img/和风天气确认城市位置界面.jpeg"><img src="../img/和风天气确认城市位置界面.jpeg" alt="Confirm city location" width="240"></a> |
+
 ### 3. Add or Edit Location Subentries
 
 - Open the QWeather Pro entry in **Settings > Devices & Services**, then use the location subentry control to add another city. Search and select from the results; a duplicate location is rejected.
@@ -50,11 +54,11 @@ Go to the [QWeather Console](https://console.qweather.com):
   - Override the native more-info dialog (`custom_more_info`).
 - A location itself cannot be edited. To change the city, delete the subentry and add it again.
 
-![Location subentry options dialog](../img/选项流页面.jpeg)
+<a href="../img/选项流页面.jpeg"><img src="../img/选项流页面.jpeg" alt="Location subentry options dialog" width="400"></a>
 
 Each location subentry creates a weather device with its companion sensors (precipitation briefing, air quality, weather warnings, real-time temperature and humidity, weather summary and more):
 
-![QWeather Pro location device page showing the weather entity and companion sensors](../img/服务页面.jpeg)
+<a href="../img/服务页面.jpeg"><img src="../img/服务页面.jpeg" alt="QWeather Pro location device page showing the weather entity and companion sensors" width="100%"></a>
 
 ### 4. Reconfigure the Account (Main Entry)
 
@@ -86,7 +90,7 @@ entity: weather.qweather_pro_<city>_weather
 
 Replace `<city>` with the entity ID created for that location. The card supports list and chart styles, a 7-day / 24-hour toggle, and mouse-wheel zoom plus panning on the hourly chart.
 
-![QWeather Pro Card, dark theme](../img/和风天气卡片-深色.jpeg)
+<a href="../img/和风天气卡片-深色.jpeg"><img src="../img/和风天气卡片-深色.jpeg" alt="QWeather Pro Card, dark theme" width="300"></a>
 
 ### Flatwhite Weather Card
 
@@ -99,7 +103,7 @@ entity: weather.qweather_pro_<city>_weather
 
 | Wide (dark) | Narrow (light) | Narrow (weather backdrop) |
 | --- | --- | --- |
-| ![Flatwhite Weather Card, wide dark](../img/Flatwhite-宽版-深色.jpeg) | ![Flatwhite Weather Card, narrow light](../img/Flatwhite-窄版-白背景.jpeg) | ![Flatwhite Weather Card, narrow backdrop](../img/Flatwhite-窄版-背景.jpeg) |
+| [![Flatwhite Weather Card, wide dark](../img/Flatwhite-宽版-深色.jpeg)](../img/Flatwhite-宽版-深色.jpeg) | [![Flatwhite Weather Card, narrow light](../img/Flatwhite-窄版-白背景.jpeg)](../img/Flatwhite-窄版-白背景.jpeg) | [![Flatwhite Weather Card, narrow backdrop](../img/Flatwhite-窄版-背景.jpeg)](../img/Flatwhite-窄版-背景.jpeg) |
 
 **Layout**
 
