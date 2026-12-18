@@ -2,9 +2,9 @@
 
 <!-- Update rule: this file is only updated for substantial feature releases (feat/minor); patch versions are not listed here and are covered by GitHub Releases generated notes. -->
 
-### 🛠 v2.0.0 - Lean Architecture and Minimum HA 2026.9.0
+### 🛠 v2.0.0 - Lean Architecture, Flatwhite Card and Minimum HA 2026.9.0
 
-This is the **first release of the 2.x line**: the 1.x migration layer is removed, only the subentry architecture introduced in 1.3.x is kept, and the minimum Home Assistant version is raised to 2026.9.0. This is a removal-only release; no new user-facing features were added.
+This is the **first release of the 2.x line**: the 1.x migration layer is removed, only the subentry architecture introduced in 1.3.x is kept, the minimum Home Assistant version is raised to 2026.9.0, and the new **Flatwhite Weather Card** is bundled with the integration.
 
 > ⚠️ **Breaking changes (read before upgrading)**
 >
@@ -29,6 +29,15 @@ This is the **first release of the 2.x line**: the 1.x migration layer is remove
 - **HA API updates**: `async_unload_platforms_or_raise` on HA 2026.11+; `UpdateFailedUnreachable` on HA 2026.12+ (older versions keep fallbacks).
 - **Fix**: the successful-reconfigure dialog now uses the integration's own translation on HA 2026.10+, no longer the English Home Assistant fallback text.
 - **Metadata**: `hacs.json` no longer declares `render_readme`, keeps `zip_release`; the minimum HA is declared by the marketplace as 2026.9.0.
+
+#### 🃏 New bundled card: Flatwhite Weather Card
+
+- Adds **Flatwhite Weather Card** (`custom:flatwhite-weather-card`), a Liquid Glass weather card that ships with the integration and loads automatically when `custom_ui` is enabled. It is also published as the standalone `flatwhite-weather-card.js` Release asset and works with any Home Assistant weather entity.
+- Responsive layout: current conditions, an upcoming-hours strip, a six-day temperature-range chart on one shared scale, and a wide-card sidebar with pinned common lifestyle indices (clothing, flu and sport priority) or sunrise / sunset / daylight when no indices are available.
+- Weather warnings and the minutely precipitation briefing become compact pills that open full detail dialogs (issuer / issue time / safety instructions and two-hour 5-minute precipitation bars); inactive or dry pills hide automatically.
+- Details (air quality with auto-detected companion sensor, feels-like temperature, pressure, visibility, dew point, cloud cover) switch between 2×2 tiles on wide cards and compact capsules on narrow ones.
+- Includes a visual editor with options for `details_style`, `appearance` (`auto` / `light` / `dark`), optional page backdrops (`stone` / `coffee` / `sky` / `weather`) and `effects: reduced` for weaker GPUs.
+- The existing native SVG card (`custom:qweather-pro-card`) remains available; both cards are registered by `custom_ui`.
 
 ---
 
