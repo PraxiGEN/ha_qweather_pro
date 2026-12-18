@@ -2,9 +2,9 @@
 
 <!-- 更新规则：仅在有实质内容的大版本（feat/minor）发布时更新本文件；patch 版本不单独记录，由 GitHub Releases 的 generate_release_notes 自动生成兜底。 -->
 
-### 🛠 v2.0.0 - 架构精简与最低 HA 2026.9.0
+### 🛠 v2.0.0 - 架构精简、Flatwhite 卡片与最低 HA 2026.9.0
 
-本版本是 **2.x 系列的首个版本**：移除 1.x 迁移层，只保留 1.3.x 引入的子条目架构，并把最低 Home Assistant 版本提升至 2026.9.0。本版只做减法，不新增用户可见功能。
+本版本是 **2.x 系列的首个版本**：移除 1.x 迁移层，只保留 1.3.x 引入的子条目架构，把最低 Home Assistant 版本提升至 2026.9.0，并内置全新的 **Flatwhite Weather Card** 卡片。
 
 > ⚠️ **破坏性变更（升级前必读）**
 >
@@ -29,6 +29,15 @@
 - **HA API 更新**：HA 2026.11+ 使用 `async_unload_platforms_or_raise`；HA 2026.12+ 使用 `UpdateFailedUnreachable`（旧版本保留回退）。
 - **问题修复**：HA 2026.10+ 上配置成功弹窗改用集成自身的翻译，不再显示 Home Assistant 的英文回退文案。
 - **元数据**：`hacs.json` 移除 `render_readme`，保留 `zip_release`；最低 HA 由市场声明为 2026.9.0。
+
+#### 🃏 新增内置卡片：Flatwhite Weather Card
+
+- 新增 **Flatwhite Weather Card**（`custom:flatwhite-weather-card`）液态玻璃风格天气卡片，随集成打包，开启 `custom_ui` 后自动加载；同时作为独立的 `flatwhite-weather-card.js` Release 附件发布，适用于任意 Home Assistant 天气实体。
+- 自适应布局：当前天气、逐小时预报条、同一刻度下的 6 日温度区间图，以及宽版侧栏常驻的常用生活指数（穿衣、感冒、运动优先）；无生活指数时改显示日出 / 日落 / 昼长。
+- 气象预警与分钟级降水简报以胶囊呈现，点击打开完整详情弹窗（发布单位 / 发布时间 / 防御指南，以及未来两小时 5 分钟降水柱状条）；无预警或未来两小时无降水时自动隐藏。
+- 详情区（空气质量及自动识别的配套传感器、体感温度、气压、能见度、露点、云量）在宽版为 2×2 磁贴、窄版为紧凑胶囊。
+- 内置可视化编辑器，支持 `details_style`、`appearance`（`auto` / `light` / `dark`）、可选页面背景（`stone` / `coffee` / `sky` / `weather`）以及适合弱性能设备的 `effects: reduced`。
+- 原有原生 SVG 卡片（`custom:qweather-pro-card`）继续保留；两张卡片均由 `custom_ui` 注册。
 
 ---
 
