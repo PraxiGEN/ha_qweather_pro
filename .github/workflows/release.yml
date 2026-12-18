@@ -71,12 +71,11 @@ jobs:
           gh release download "$CARD_TAG" -R "$CARD_REPO" \
             -p "$CARD_ASSET" -p "$CARD_ASSET.sha256" --clobber
           sha256sum -c "$CARD_ASSET.sha256"
-          # 保留当前注入名 flatwhite-weather-card.js，避免与本 PR 之外的代码/文档联动改名
-          cp "$CARD_ASSET" "custom_components/${{ steps.check.outputs.comp_name }}/www/flatwhite-weather-card.js"
+          cp "$CARD_ASSET" "custom_components/${{ steps.check.outputs.comp_name }}/www/$CARD_ASSET"
 
       - name: Verify card bundle
         if: steps.check.outputs.compare_result == 'success'
-        run: test -s custom_components/${{ steps.check.outputs.comp_name }}/www/flatwhite-weather-card.js
+        run: test -s custom_components/${{ steps.check.outputs.comp_name }}/www/ha-glass-weather-card.js
 
       # 构建 ZIP
       - name: Create ZIP file
@@ -94,7 +93,7 @@ jobs:
           name: v${{ steps.check.outputs.version }} - ${{ steps.check.outputs.commit_title }}
           files: |
             ${{ steps.check.outputs.comp_name }}.zip
-            custom_components/${{ steps.check.outputs.comp_name }}/www/flatwhite-weather-card.js
+            custom_components/${{ steps.check.outputs.comp_name }}/www/ha-glass-weather-card.js
           draft: true
           prerelease: ${{ steps.check.outputs.is_prerelease }}
           generate_release_notes: true
