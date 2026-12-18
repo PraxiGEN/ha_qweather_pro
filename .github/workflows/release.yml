@@ -58,6 +58,24 @@ jobs:
             echo "❌ 错误：新版本 $NEW_VERSION 并不大于旧版本 $OLD_VERSION。跳过发布。"
           fi
 
+      - name: Set up Node
+        if: steps.check.outputs.compare_result == 'success'
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: card-src/package-lock.json
+
+      # 构建随集成发布的 Flatwhite Weather 卡片，产物写入 integration/www 后再打包
+      - name: Build Flatwhite Weather Card
+        if: steps.check.outputs.compare_result == 'success'
+        run: |
+          cd card-src
+          npm ci
+          npm run check
+          npm run build
+          npm test
+
       # 构建 ZIP
       - name: Create ZIP file
         if: steps.check.outputs.compare_result == 'success'
@@ -76,6 +94,7 @@ jobs:
       
           files: |
             ${{ steps.check.outputs.comp_name }}.zip
+            custom_components/${{ steps.check.outputs.comp_name }}/www/flatwhite-weather-card.js
       
           draft: true
       
