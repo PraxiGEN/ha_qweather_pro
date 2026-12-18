@@ -860,7 +860,14 @@ test('facts: warning and briefing pills open a detail popup; backdrop/close dism
   assert.equal(meta.length, 2);
   assert.equal(meta[0].textContent, 'Issued by陕西省气象台');
   assert.equal(meta[1].querySelector('.k').textContent, 'Issued');
-  assert.match(meta[1].querySelector('.v').textContent, /11:02/);
+  const issuedText = new Intl.DateTimeFormat('en-GB', {
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).format(new Date('2026-12-17T11:02+08:00'));
+  assert.equal(meta[1].querySelector('.v').textContent, issuedText);
   assert.deepEqual(qa(dialog, '.sheet-text').map((e) => e.textContent), [
     '预计12月17日20时至18日20时，全省大部分地方有小到中雪。',
     '1. 政府及有关部门按照职责做好防雪灾和防冻害准备工作。\n2. 行人注意防寒防滑。',
