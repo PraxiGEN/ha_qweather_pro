@@ -1,23 +1,25 @@
 name: Auto Release Draft
 
 on:
-  push:
+  workflow_run:
+    workflows: ["Build Flatwhite Weather Card"]
+    types: [completed]
     branches: [main]
-    paths:
-      - 'custom_components/**/manifest.json'
-  workflow_dispatch:
 
 permissions:
   contents: write
+  actions: read
 
 jobs:
   build-and-draft:
+    if: github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
         with:
+          ref: ${{ github.event.workflow_run.head_sha }}
           fetch-depth: 0
 
       # 版本号严格比较
@@ -58,6 +60,19 @@ jobs:
             echo "❌ 错误：新版本 $NEW_VERSION 并不大于旧版本 $OLD_VERSION。跳过发布。"
           fi
 
+      - name: Download Flatwhite Weather Card bundle
+        if: steps.check.outputs.compare_result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: flatwhite-weather-card
+          path: custom_components/${{ steps.check.outputs.comp_name }}/www
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Verify card bundle
+        if: steps.check.outputs.compare_result == 'success'
+        run: test -s custom_components/${{ steps.check.outputs.comp_name }}/www/flatwhite-weather-card.js
+
       # 构建 ZIP
       - name: Create ZIP file
         if: steps.check.outputs.compare_result == 'success'
@@ -71,19 +86,13 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           tag_name: v${{ steps.check.outputs.version }}
-      
           name: v${{ steps.check.outputs.version }} - ${{ steps.check.outputs.commit_title }}
-      
           files: |
             ${{ steps.check.outputs.comp_name }}.zip
-      
+            custom_components/${{ steps.check.outputs.comp_name }}/www/flatwhite-weather-card.js
           draft: true
-      
           prerelease: ${{ steps.check.outputs.is_prerelease }}
-      
           generate_release_notes: true
-      
-          target_commitish: ${{ github.sha }}
-      
+          target_commitish: ${{ github.event.workflow_run.head_sha }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
