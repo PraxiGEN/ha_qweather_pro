@@ -1,60 +1,155 @@
 # Documentation (Usage Guide)
 
+Applies to QWeather Pro 2.0.0 and later. Minimum Home Assistant version: **2026.9.0**. Screenshots can be clicked to open the full-size image.
+
+## Configuration Model
+
+2.0.0 uses the 1.3.x subentry structure as its only structure:
+
+- One **account entry** stores the API Host and credentials only.
+- Each city is a **location subentry** under that account, with its own forecast steps, refresh interval and UI switches.
+- Credentials are entered once. Add more cities from the account entry page; edit each city through its Configure dialog.
+- Account credentials are changed with **Reconfigure** on the account entry; location options are changed with **Configure** on the subentry.
+
+<a href="../img/条目页面.jpeg"><img src="../img/条目页面.jpeg" alt="QWeather Pro integration page with the account entry and location subentries" width="100%"></a>
+
 ## ⚙️ Configuration
 
 ### 1. Obtain QWeather Credentials
 
-Go to the QWeather Console:
+Go to the [QWeather Console](https://console.qweather.com):
 
-- Standard Mode: Obtain a regular API KEY.
-- JWT Mode (Recommended): Add a JSON Web Token credential to your project.
-- Obtain the API host (your personal API service address).
+- **JWT (recommended and default):** add a JSON Web Token credential to your project.
+  - Project ID and Key ID: shown on the detail page of the corresponding project.
+  - Developer ID (Iss): check under **Console > Settings** — a 10-character alphanumeric string starting with "Q".
+- **API KEY:** obtain a regular API KEY. Keep in mind that QWeather will restrict API KEY requests and SDK 5+ drops support for it; the integration therefore forces a 100-minute refresh interval in this mode.
+- Obtain your personal **API Host**.
 
-### Step 2: Add the Integration in Home Assistant
+### 2. Add the Account and First Location
 
-1. Go to Settings → Devices & Services → Add Integration.
-2. Search for and select QWeather Pro.
-3. Fill in the following basic information:
-   - API server address: `API host`
-   - Location: automatically uses HA’s default latitude/longitude (WGS‑84 supported)
-   - Standard API key
-4. If you choose JWT authentication, the integration will automatically generate a Public Key:
-   - Copy this public key
-   - Paste it into the credential settings in the QWeather Console
-   - Enter the generated Project ID and Key ID in Home Assistant to complete the binding
+1. Go to **Settings > Devices & Services > Add Integration** and search for **QWeather Pro**.
+2. Fill in:
+   - **API server address (Host):** your personal API Host.
+   - **Location:** defaults to the HA latitude/longitude; a city name, city ID (China only) or `longitude,latitude` also works.
+   - **Use JWT:** enabled by default. Disable it only for API KEY authentication.
+   - **API KEY:** required when JWT is disabled.
+3. In JWT mode, the next step displays the generated **public key** and its SHA256 fingerprint:
+   - Copy the public key into the JWT credential settings in the QWeather Console.
+   - Enter the Project ID, Key ID and Developer ID (Iss) in Home Assistant.
+   - The private key is generated and stored locally; only the public key is shown.
+4. Choose the city from the search results. This creates the account entry and its first location subentry.
 
-### 📈 Frontend Display
+| Add account and first location | JWT authentication | Confirm city |
+| --- | --- | --- |
+| <a href="../img/和风天气集成添加界面.jpeg"><img src="../img/和风天气集成添加界面.jpeg" alt="Add account and first location form" width="240"></a> | <a href="../img/和风天气JWT认证界面.jpeg"><img src="../img/和风天气JWT认证界面.jpeg" alt="JWT authentication step" width="240"></a> | <a href="../img/和风天气确认城市位置界面.jpeg"><img src="../img/和风天气确认城市位置界面.jpeg" alt="Confirm city location" width="240"></a> |
 
-Frontend resources are registered only when enabled. Open the integration’s **Options** and turn on **“启用自定义前端 UI 支持”** (`custom_ui`) to register the dashboard card, and **“覆盖原生详情弹窗”** (`custom_more_info`) to replace the native popup. After enabling, restart Home Assistant.  
-You only need to add the card in your Lovelace dashboard:
+### 3. Add or Edit Location Subentries
+
+- Open the QWeather Pro entry in **Settings > Devices & Services**, then use the location subentry control to add another city. Search and select from the results; a duplicate location is rejected.
+- Open a location subentry and choose **Configure** to change:
+  - Refresh interval, 5–1440 minutes (JWT only; API KEY is fixed at 100 minutes and has no control).
+  - Daily forecast steps: 3, 7 or 10 days.
+  - Hourly forecast steps: 24, 72 or 168 hours.
+  - Enable custom UI support (`custom_ui`).
+  - Override the native more-info dialog (`custom_more_info`).
+- A location itself cannot be edited. To change the city, delete the subentry and add it again.
+
+<a href="../img/选项流页面.jpeg"><img src="../img/选项流页面.jpeg" alt="Location subentry options dialog" width="400"></a>
+
+Each location subentry creates a weather device with its companion sensors (precipitation briefing, air quality, weather warnings, real-time temperature and humidity, weather summary and more):
+
+<a href="../img/服务页面.jpeg"><img src="../img/服务页面.jpeg" alt="QWeather Pro location device page showing the weather entity and companion sensors" width="100%"></a>
+
+### 4. Reconfigure the Account (Main Entry)
+
+Open the QWeather Pro account entry in **Settings > Devices & Services** and choose **Reconfigure** to change account-level settings. The location is **not** changed here; edit location options through **Configure** on the corresponding subentry.
+
+Changeable settings:
+
+- **API server address (Host):** switch to a different personal API Host.
+- **Authentication method:** switch between JWT and API KEY.
+  - Switching to JWT when a key pair already exists offers **Keep current configuration (reuse key pair)** (reuse the existing Project ID, Key ID, Developer ID (Iss) and private key with no console changes) or **Regenerate JWT (new key pair)** (copy the new public key into the QWeather Console).
+  - Switching to JWT for the first time from API KEY generates a new key pair and walks through the JWT setup.
+  - Switching back to API KEY automatically clears the stored JWT credentials so no old private key remains.
+- **API KEY:** required when JWT is disabled; the refresh interval is locked to 100 minutes in this mode.
+
+On submit, the integration validates the credentials using the coordinates of the **first location subentry**; the change applies to **all locations** under the account and triggers an automatic reload. If JWT authentication fails, you are guided to re-enter the JWT parameters.
+
+## 🎴 Dashboard Cards
+
+Frontend resources are registered only when at least one location enables `custom_ui` or `custom_more_info`. After enabling a switch, follow any Home Assistant prompt to reload or restart, then add a card to a Lovelace dashboard.
+
+### QWeather Pro Card
+
+The built-in native SVG card (zero external dependencies):
 
 ```yaml
 type: custom:qweather-pro-card
-entity: weather.qweather_pro_<城市名>_weather  # Default entity ID (<城市名> = city selected when adding the integration)
-
+entity: weather.qweather_pro_<city>_weather
 ```
 
-### Optional Configuration (UI Options)
+Replace `<city>` with the entity ID created for that location. The card supports list and chart styles, a 7-day / 24-hour toggle, and mouse-wheel zoom plus panning on the hourly chart.
 
-#### Click “Options” on the integration page to adjust in real time:
+<a href="../img/和风天气卡片-深色.jpeg"><img src="../img/和风天气卡片-深色.jpeg" alt="QWeather Pro Card, dark theme" width="300"></a>
 
-- Update Interval: 5–1440 minutes
-- Daily Forecast Days: 3 / 7 / 10 days (V1 API limit)
-- Hourly Forecast Hours: 24 / 72 / 168 hours
-- Enable Custom UI Support: choose whether to enable the professional weather card (main card).
-- Replace native detail popup: choose whether to replace the native Home Assistant more-info popup with the professional detail popup.
+### Flatwhite Weather Card
 
-### 🛠️ Sensor List
+New in 2.0.0: a Liquid Glass weather card bundled with the integration and available whenever `custom_ui` is enabled. It also works with any Home Assistant `weather` entity; to use it outside QWeather Pro, download `flatwhite-weather-card.js` from the Release assets and add it as a module Lovelace resource.
 
-## QWeather Entity Description
+```yaml
+type: custom:flatwhite-weather-card
+entity: weather.qweather_pro_<city>_weather
+```
 
-| **Entity ID** | **Name** | **Description** |
-|---------------|----------|-----------------|
-| `weather.qweather_pro_<城市名>_weather` | Weather | Main weather entity. State is the current condition and temperature. Supports `forecast_daily`, `forecast_hourly` and `forecast_twice_daily`. Attributes include `qweather_icon`, `update_time`, `condition_cn`, `feels_like`, `humidity`, `wind_dir`/`wind_scale`/`wind_gust`, `precip`/`precip_type`/`precip_intensity`, `pressure`, `visibility`, `dew`, `cloud`, sunrise/sunset & moon phase times, day/night wind & text (`wind_scale_day`/`wind_dir_day`/`text_night`/`icon_night`), `minutely_summary`, `precip_probability`; when “Replace native detail popup” is on, also `custom_ui_more_info`. |
-| `sensor.qweather_pro_<城市名>_aqi` | Air Quality | State is the air‑quality **category** (e.g. 优 / 良 / 轻度污染 / 中度污染). Attributes include the numeric `aqi_value`, `aqi_level`, `primary_pollutant`, pollutant concentrations with units (PM2.5, PM10, SO₂, NO₂, O₃, CO) and health guidance (`health_effect`, `health_advice`) |
-| `sensor.qweather_pro_<城市名>_precipitation_summary` | Precipitation Forecast | Minute‑level precipitation trend summary, e.g., “No precipitation in the next two hours” |
-| `sensor.qweather_pro_<城市名>_weather_summary` | Weather Briefing | State is tonight’s weather abstract text (`tonight_text`), e.g. “今夜多云”. Attributes contain the full smart abstract (`weather_abstract`: period, temp change, current temp, wind status, etc.) |
-| `sensor.qweather_pro_<城市名>_current_temperature` | Real-time Temperature | Numeric temperature sensor (unit °C, `device_class: temperature`). Supports long-term statistics and history graphs. Attributes include `temp_range` (today’s high/low), `max_temp`, `min_temp`, `feels_like`, and `dew_point` |
-| `sensor.qweather_pro_<城市名>_current_humidity` | Real-time Humidity | Numeric relative humidity sensor (unit %, `device_class: humidity`). Provides current ambient humidity |
-| `sensor.qweather_pro_<城市名>_warning_info` | Weather Warnings | State is the title of the active warning (first alert’s `headline`), e.g. “暴雨橙色预警”; `without_warning` when none. Attributes contain the full warning detail (id, sender, issued time, type, level, color, text, instruction) |
+| Wide (dark) | Narrow (light) | Narrow (weather backdrop) |
+| --- | --- | --- |
+| [![Flatwhite Weather Card, wide dark](../img/Flatwhite-宽版-深色.jpeg)](../img/Flatwhite-宽版-深色.jpeg) | [![Flatwhite Weather Card, narrow light](../img/Flatwhite-窄版-白背景.jpeg)](../img/Flatwhite-窄版-白背景.jpeg) | [![Flatwhite Weather Card, narrow backdrop](../img/Flatwhite-窄版-背景.jpeg)](../img/Flatwhite-窄版-背景.jpeg) |
 
+**Layout**
+
+- Current conditions, a horizontally scrollable upcoming-hours strip (up to 10 entries, precipitation shown from 0.2 mm) and a six-day temperature-range chart on one shared scale.
+- Wide cards move the week list to a right-hand sidebar and pin up to three everyday lifestyle indices (clothing, flu and sport priority) underneath; when no indices are available, the strip shows sunrise / sunset / daylight instead. Clicking an index chip opens the full lifestyle index list with descriptions, while clicking the current conditions opens Home Assistant's more-info dialog.
+- Weather warnings and the minutely precipitation briefing appear as compact pills at the start of the facts row. Clicking them opens detail dialogs: the full alert (issuer, issue time, safety instructions) or the two-hour precipitation summary with 5-minute bars. Inactive warnings and dry briefings hide automatically.
+- Additional readings (air quality, feels-like temperature, pressure, visibility, dew point, cloud cover) render as labelled 2×2 tiles on wide cards and compact capsules on narrow cards. Missing values are omitted.
+
+**Options**
+
+| Option | Values | Description |
+| --- | --- | --- |
+| `entity` | `weather.*` (required) | Weather entity to display |
+| `air_quality_entity` | `sensor.*` | Optional AQI sensor; defaults to the auto-detected companion sensor `sensor.<base>_air_quality` / `sensor.<base>_aqi` |
+| `details_style` | `auto` (default), `tiles`, `capsules` | `auto` uses capsules at ≤640 px container width and 2×2 tiles on wider cards |
+| `appearance` | `auto` (default), `light`, `dark` | Follow the Home Assistant theme, or force light / dark |
+| `backdrop` | `stone`, `coffee`, `sky`, `weather` | Optional Flatwhite page backdrop behind the glass; omit for none. `weather` follows the condition and time of day |
+| `effects` | `full` (default), `reduced` | `reduced` removes blur and layered shadows for weaker GPUs |
+
+The card reads forecasts through `weather.get_forecasts`. Weather warnings, the precipitation briefing and lifestyle indices are loaded from QWeather Pro companion sensors and the `qweather_pro.get_weather` service; other integrations simply omit those blocks when the data is unavailable.
+
+## Weather Data Service
+
+Use `qweather_pro.get_weather` to fetch the full dataset from a weather entity, device or area through Developer Tools > Actions. Pass `keys` to limit the response to specific blocks:
+
+```yaml
+action: qweather_pro.get_weather
+target:
+  entity_id: weather.qweather_pro_<city>_weather
+data:
+  keys:
+    - aqi
+    - warning
+```
+
+Supported keys: `city`, `now`, `daily`, `hourly`, `aqi`, `warning`, `indices`, `weather_abstract`, `minutely_detail`, `minutely_summary`, `update_time`, `attributions`. Omit `keys` to return everything.
+
+## Upgrading from 1.x
+
+**[ACTION REQUIRED]** 1.2.x cannot jump directly to 2.0.0.
+
+| From -> To | Result |
+|---|---|
+| 1.3.x -> 2.0.0 | Direct upgrade on HA 2026.9.0+ |
+| 1.2.x -> 1.3.x | Automatic migration to account + location subentries |
+| 1.2.x -> 2.0.0 | Not supported; install 1.3.x first |
+| 1.3.x+ -> 1.2.x | Not supported; v2 data cannot be downgraded |
+
+If a v1 entry is loaded by 2.0.0, setup fails and a persistent Repairs issue explains the required two-step upgrade.
