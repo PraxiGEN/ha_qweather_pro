@@ -11,6 +11,8 @@
 - 凭据只需填写一次。新增城市在账号条目页完成；修改某个城市通过对应子条目的「配置」。
 - 账号凭据在主条目用「重新配置」修改；位置选项在子条目用「配置」修改。
 
+![QWeather Pro 集成条目页：账号条目下的位置子条目](../img/条目页面.jpeg)
+
 ## ⚙️ 配置
 
 ### 1. 获取和风天气凭据
@@ -48,6 +50,12 @@
   - 覆盖原生详情弹窗（`custom_more_info`）。
 - 位置本身不可编辑。需要更换城市时，请删除该子条目后重新添加。
 
+![位置子条目的「修改选项」对话框](../img/选项流页面.jpeg)
+
+每个位置子条目会生成一个天气设备及配套传感器（降水简报、空气质量、气象预警、实时温湿度、天气概况等）：
+
+![位置设备页面：天气实体与配套传感器](../img/服务页面.jpeg)
+
 ### 4. 重新配置账号（主条目）
 
 在**设置 > 设备与服务**中打开 QWeather Pro 账号条目，选择**重新配置**可修改账号级设置。此处**不修改位置**；位置选项请到对应子条目的「配置」中修改。
@@ -63,9 +71,13 @@
 
 提交时，集成会用**首个位置子条目的坐标**验证凭据；变更对账号下**所有位置**生效，验证通过后自动重载。若 JWT 认证失败，会引导重新填写 JWT 参数。
 
-## 📈 前端展示
+## 🎴 仪表盘卡片
 
-只有当至少一个位置开启了 `custom_ui` 或 `custom_more_info` 时，前端资源才会注册。开启开关后按 Home Assistant 提示重载或重启，再在 Lovelace 仪表盘添加卡片：
+只有当至少一个位置开启了 `custom_ui` 或 `custom_more_info` 时，前端资源才会注册。开启开关后按 Home Assistant 提示重载或重启，再在 Lovelace 仪表盘添加卡片。
+
+### QWeather Pro 卡片
+
+集成内置的原生 SVG 卡片（零外部依赖）：
 
 ```yaml
 type: custom:qweather-pro-card
@@ -73,6 +85,41 @@ entity: weather.qweather_pro_<城市名>_weather
 ```
 
 请将 `<城市名>` 替换为该位置实际生成的实体 ID。卡片支持列表 / 曲线两种样式、7 日与 24 小时预报切换，以及逐小时图的滚轮缩放与平移。
+
+![QWeather Pro 卡片（深色）](../img/和风天气卡片-深色.jpeg)
+
+### Flatwhite Weather Card
+
+2.0.0 新增：随集成一起打包的液态玻璃风格卡片，开启 `custom_ui` 后自动可用。它同样适用于任意 Home Assistant `weather` 实体；如需在 QWeather Pro 之外使用，可从 Release 附件下载 `flatwhite-weather-card.js`，再作为模块型 Lovelace 资源添加。
+
+```yaml
+type: custom:flatwhite-weather-card
+entity: weather.qweather_pro_<城市名>_weather
+```
+
+| 宽版（深色） | 窄版（浅色） | 窄版（天气背景） |
+| --- | --- | --- |
+| ![Flatwhite Weather Card，宽版深色](../img/Flatwhite-宽版-深色.jpeg) | ![Flatwhite Weather Card，窄版浅色](../img/Flatwhite-窄版-白背景.jpeg) | ![Flatwhite Weather Card，窄版天气背景](../img/Flatwhite-窄版-背景.jpeg) |
+
+**布局**
+
+- 当前天气、可横向滑动的逐小时预报条（最多 10 个时段，降水量从 0.2 mm 起显示）以及同一刻度下的 6 日温度区间条。
+- 宽版卡片将逐日预报移到右侧栏，并在底部常驻最多 3 个常用生活指数（穿衣、感冒、运动优先）；没有生活指数时改显示日出 / 日落 / 昼长。点击指数胶囊打开完整生活指数列表与说明；点击当前天气打开 Home Assistant 原生「更多信息」弹窗。
+- 气象预警与分钟级降水简报以胶囊形式排在信息行最前；点击后打开详情弹窗：完整预警（发布单位、发布时间、防御指南）或未来两小时降水简报（含 5 分钟降水柱状条）。无生效预警、未来两小时无降水时自动隐藏。
+- 额外数据（空气质量、体感温度、气压、能见度、露点、云量）在宽版显示为带标签的 2×2 磁贴，在窄版显示为紧凑胶囊；缺失的读数自动省略。
+
+**配置项**
+
+| 配置项 | 取值 | 说明 |
+| --- | --- | --- |
+| `entity` | `weather.*`（必填） | 要显示的天气实体 |
+| `air_quality_entity` | `sensor.*` | 可选空气质量传感器；默认自动识别配套传感器 `sensor.<base>_air_quality` / `sensor.<base>_aqi` |
+| `details_style` | `auto`（默认）、`tiles`、`capsules` | `auto` 在容器宽度 ≤640 px 时使用胶囊，宽版使用 2×2 磁贴 |
+| `appearance` | `auto`（默认）、`light`、`dark` | 跟随 Home Assistant 主题，或强制浅色 / 深色 |
+| `backdrop` | `stone`、`coffee`、`sky`、`weather` | 可选的 Flatwhite 页面背景（玻璃后方）；不填则无背景，`weather` 随天气状况与时间变化 |
+| `effects` | `full`（默认）、`reduced` | `reduced` 关闭模糊与多层阴影，适合性能较弱的设备 |
+
+卡片通过 `weather.get_forecasts` 读取预报；气象预警、降水简报与生活指数来自 QWeather Pro 的配套传感器及 `qweather_pro.get_weather` 服务，其他集成在缺少相应数据时自动省略这些区块。
 
 ## 天气数据服务
 
