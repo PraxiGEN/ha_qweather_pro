@@ -66,7 +66,7 @@ jobs:
         run: |
           CARD_TAG=$(head -n 1 card-release.txt | tr -d '\r\n')
           CARD_REPO=PraxiGEN/ha-glass-weather-card
-          CARD_ASSET=ha-glass-weather-card.js
+          CARD_ASSET=glass-weather-card.js
           test -n "$CARD_TAG" || { echo "card-release.txt 为空"; exit 1; }
           gh release download "$CARD_TAG" -R "$CARD_REPO" \
             -p "$CARD_ASSET" -p "$CARD_ASSET.sha256" --clobber
@@ -75,7 +75,7 @@ jobs:
 
       - name: Verify card bundle
         if: steps.check.outputs.compare_result == 'success'
-        run: test -s custom_components/${{ steps.check.outputs.comp_name }}/www/ha-glass-weather-card.js
+        run: test -s custom_components/${{ steps.check.outputs.comp_name }}/www/glass-weather-card.js
 
       # 构建 ZIP
       - name: Create ZIP file
@@ -93,7 +93,7 @@ jobs:
           name: v${{ steps.check.outputs.version }} - ${{ steps.check.outputs.commit_title }}
           files: |
             ${{ steps.check.outputs.comp_name }}.zip
-            custom_components/${{ steps.check.outputs.comp_name }}/www/ha-glass-weather-card.js
+            custom_components/${{ steps.check.outputs.comp_name }}/www/glass-weather-card.js
           draft: true
           prerelease: ${{ steps.check.outputs.is_prerelease }}
           generate_release_notes: true
