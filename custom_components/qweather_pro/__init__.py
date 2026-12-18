@@ -76,6 +76,17 @@ async def _async_remove_stale_frontend_js(hass: HomeAssistant) -> int:
             LOGGER.debug("清理前端资源失败(可忽略): %s", url)
     return len(stale)
 
+
+def _frontend_js_names(location_subentries: list[Any]) -> list[str]:
+    """按子条目选项并集汇总需要注入的前端 JS 文件名."""
+    names: list[str] = []
+    if any(s.data.get(CONF_CUSTOM_UI) for s in location_subentries):
+        names += ["qweather-pro-card.js", "qweather-pro-i18n.js", "flatwhite-weather-card.js"]
+    if any(s.data.get(CONF_CUSTOM_MORE_INFO) for s in location_subentries):
+        names += ["qweather-pro-more-info.js", "qweather-pro-i18n.js"]
+    return names
+
+
 async def async_migrate_entry(hass: HomeAssistant, entry: QWeatherConfigEntry) -> bool:
     """拒绝 v1 旧版条目：2.0.0 起不支持 1.2.x 直升，须先经 1.3.x 完成迁移."""
     # version > 2 由 core 自拦（handler.VERSION=2）；version==2 不会进入迁移
@@ -124,11 +135,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: QWeatherConfigEntry) -> 
                 hass.data[f"{DOMAIN}_static_path"] = True
     # 前端 JS 按子条目 options 并集注入（add_extra_js_url 幂等）
     location_subentries = entry.get_subentries_of_type(SUBENTRY_TYPE_LOCATION)
-    names: list[str] = []
-    if any(s.data.get(CONF_CUSTOM_UI) for s in location_subentries):
-        names += ["qweather-pro-card.js", "qweather-pro-i18n.js"]
-    if any(s.data.get(CONF_CUSTOM_MORE_INFO) for s in location_subentries):
-        names += ["qweather-pro-more-info.js", "qweather-pro-i18n.js"]
+    names = _frontend_js_names(location_subentries)
     if path_exists and names:
         # 先清理历史版本残留（?v= 变化后旧 URL 精确移除会失配），再注册当前版本
         if stale := await _async_remove_stale_frontend_js(hass):
