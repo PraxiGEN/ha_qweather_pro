@@ -2,6 +2,23 @@
 
 <!-- 更新规则：仅在有实质内容的大版本（feat/minor）发布时更新本文件；patch 版本不单独记录，由 GitHub Releases 的 generate_release_notes 自动生成兜底。 -->
 
+### 🧹 v2.0.1 - Glass Weather Card 更名与独立卡片仓库发布
+
+内置的液态玻璃天气卡片由 **Flatwhite Weather Card** 更名为 **Glass Weather Card**（`custom:glass-weather-card`），并改为在独立仓库 [PraxiGEN/ha-glass-weather-card](https://github.com/PraxiGEN/ha-glass-weather-card) 发布。集成发版时按锁定 tag 下载 `glass-weather-card.js` Release 资产并校验 SHA-256，然后作为 Lovelace 资源内置。
+
+> ⚠️ **使用过 2.0.0 卡片的用户需要手动调整**
+>
+> - 将仪表盘 YAML 中的 `type: custom:flatwhite-weather-card` 改为 `type: custom:glass-weather-card`；旧元素名不再保留别名。
+> - 手动添加过 `flatwhite-weather-card.js` Lovelace 资源的，请替换为 `glass-weather-card.js`。
+
+#### 🔧 主要变更
+
+- 卡片元素、可视化编辑器与独立构建物统一更名为 `glass-weather-card` / `glass-weather-card.js`；移除集成仓库内的卡片源码及专用 CI 工作流。
+- 发版工作流改为从 `PraxiGEN/ha-glass-weather-card` 按 `card-release.txt` 锁定的 tag 拉取并校验 `.sha256`，再将 `www/glass-weather-card.js` 打进集成包。
+- README、DOCS 与 CHANGELOG 同步更新为新的卡片名称。
+
+---
+
 ### 🛠 v2.0.0 - 架构精简、Flatwhite 卡片与最低 HA 2026.9.0
 
 本版本是 **2.x 系列的首个版本**：移除 1.x 迁移层，只保留 1.3.x 引入的子条目架构，把最低 Home Assistant 版本提升至 2026.9.0，并内置全新的 **Flatwhite Weather Card** 卡片。
