@@ -1,0 +1,228 @@
+/*
+ * Flatwhite Liquid Glass: the shared material, appended after every card's own CSS.
+ * Glass is a lens over the backdrop: blur + saturation, a faint body tint,
+ * and a specular rim that is brightest where the light comes from (top-left).
+ */
+
+.light, .glass.light, .signature.light {
+  --fg: #12161d;
+  --muted: #434b58;
+  --glass: rgba(255, 255, 255, .46);
+  --glass-strong: rgba(255, 255, 255, .7);
+  --well: rgba(255, 255, 255, .42);
+  --well-hover: rgba(255, 255, 255, .62);
+  --raised: rgba(255, 255, 255, .86);
+  --rim: rgba(255, 255, 255, .95);
+  --rim-soft: rgba(255, 255, 255, .5);
+  --rim-low: rgba(255, 255, 255, .2);
+  --drop: rgba(70, 20, 10, .32);
+  --contact: rgba(60, 20, 10, .16);
+  --thick: rgba(255, 255, 255, .16);
+  --spec: rgba(255, 255, 255, .42);
+  --sheen: rgba(255, 255, 255, .18);
+  --bevel-hi: rgba(255, 255, 255, .95);
+  --bevel-lo: rgba(40, 30, 20, .1);
+  --reflect: rgba(255, 255, 255, .22);
+  --border: rgba(255, 255, 255, .55);
+  --panel: var(--glass);
+  --track: rgba(20, 26, 36, .1);
+  --slider: #ffffff;
+  --active: #ffb648;
+  --active-fg: #2b1a02;
+  --glow: rgba(255, 170, 60, .55);
+  --primary: #12161d;
+  --primary-fg: #ffffff;
+  --focus: #0a6cdf;
+  --ok: #1f7a3d;
+  --warn: #a3321f;
+  --water: #2f7fe0;
+  --map: rgba(255, 255, 255, .3);
+  --face: var(--glass);
+  --line: var(--rim-low);
+  --success: #1f7a3d;
+  --warning: #8a5d05;
+  --danger: #a3321f;
+  --wheel: #23272d;
+  --shadow: rgba(0, 0, 0, .18);
+}
+
+.dark, .glass.dark, .signature.dark {
+  --fg: #faf3ec;
+  --muted: rgba(240, 226, 212, .72);
+  --glass: rgba(40, 29, 23, .5);
+  --glass-strong: rgba(66, 50, 41, .66);
+  --well: rgba(255, 238, 220, .09);
+  --well-hover: rgba(255, 238, 220, .16);
+  --raised: rgba(255, 236, 216, .2);
+  --rim: rgba(255, 255, 255, .42);
+  --rim-soft: rgba(255, 255, 255, .2);
+  --rim-low: rgba(255, 255, 255, .09);
+  --drop: rgba(0, 0, 0, .55);
+  --contact: rgba(0, 0, 0, .4);
+  --thick: rgba(255, 255, 255, .05);
+  --spec: rgba(255, 255, 255, .13);
+  --sheen: rgba(255, 255, 255, .05);
+  --bevel-hi: rgba(255, 255, 255, .38);
+  --bevel-lo: rgba(0, 0, 0, .35);
+  --reflect: rgba(255, 255, 255, .1);
+  --border: rgba(255, 255, 255, .14);
+  --panel: var(--glass);
+  --track: rgba(255, 236, 216, .13);
+  --slider: rgba(255, 255, 255, .92);
+  --active: #ffbf5e;
+  --active-fg: #2b1a02;
+  --glow: rgba(255, 176, 70, .45);
+  --primary: #faf3ec;
+  --primary-fg: #24170f;
+  --focus: #7cb6ff;
+  --ok: #7fd39a;
+  --warn: #ffab98;
+  --water: #7ab6ff;
+  --map: rgba(255, 255, 255, .06);
+  --face: var(--glass);
+  --line: var(--rim-low);
+  --success: #7fd39a;
+  --warning: #f1c56f;
+  --danger: #ffab98;
+  --wheel: #0f1216;
+  --shadow: rgba(0, 0, 0, .45);
+}
+
+/* The panel material: a slab of glass lit by one light (see light.ts).
+ * Layers, back to front: tinted lens (blur + saturation) → edge thickness glow → specular
+ * hotspot where the light falls (::after) → rim brightest on the side facing the light (::before).
+ * Shadows fall away from the light: a tight contact shadow and a wide, soft ambient one. */
+.tv, .vacuum, .dishwasher, .printer, .network, .energy, .tesla, .weather, .camera, ha-card.coffee {
+  position: relative;
+  isolation: isolate;
+  color: var(--fg);
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(26px) saturate(190%) brightness(1.04);
+  backdrop-filter: blur(26px) saturate(190%) brightness(1.04);
+  border: 0;
+  border-radius: 34px;
+  box-shadow:
+    inset 0 0 0 1px var(--rim-low),
+    inset calc(var(--sx, 0) * 2.5px) calc(var(--sy, 1) * 2.5px) 2px -1px var(--bevel-hi),
+    inset calc(var(--sx, 0) * -3px) calc(var(--sy, 1) * -3px) 6px -2px var(--bevel-lo),
+    inset 0 0 26px var(--thick),
+    calc(var(--sx, 0) * 4px) calc(var(--sy, 1) * 4px + 3px) 8px -2px var(--contact),
+    calc(var(--sx, 0) * 16px) calc(var(--sy, 1) * 16px + 12px) 26px -10px var(--contact),
+    calc(var(--sx, 0) * 34px) calc(var(--sy, 1) * 34px + 30px) 70px -20px var(--drop);
+}
+.tv::before, .vacuum::before, .dishwasher::before, .printer::before, .network::before, .energy::before, .tesla::before, .weather::before, .camera::before, ha-card.coffee::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.6px;
+  background: conic-gradient(from calc(var(--ang, 315deg) - 90deg),
+    var(--rim-low) 0deg, var(--rim) 62deg, var(--rim) 118deg, var(--rim-low) 175deg,
+    transparent 215deg, var(--rim-low) 290deg, var(--rim-soft) 330deg, var(--rim-low) 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 3;
+}
+.tv::after, .vacuum::after, .dishwasher::after, .printer::after, .network::after, .energy::after, .tesla::after, .weather::after, .camera::after, ha-card.coffee::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(440px circle at var(--px, 20%) var(--py, -30%), var(--spec) 0%, transparent 60%),
+    linear-gradient(180deg, var(--sheen) 0%, transparent 34%);
+  mix-blend-mode: normal;
+}
+.tv > *, .vacuum > *, .dishwasher > *, .printer > *, .network > *, .energy > *, .tesla > *, .weather > *, .camera > *, ha-card.coffee > * { position: relative; z-index: 1; }
+.tv > .error, .vacuum > .error, .dishwasher > .error, .printer > .error, .tesla > .error { position: relative; }
+
+/* Product photos stand on a faint glossy floor. They never move. */
+.car img, .dishwasher .product {
+  -webkit-box-reflect: below 2px linear-gradient(transparent 80%, var(--reflect));
+}
+
+/* Wells, chips and segmented groups: glass on glass, lighter and flatter. */
+.chip, .program, .app, .modes, .options, .source, .secondary, .segmented {
+  box-shadow: inset 0 0 0 1px var(--rim-low), inset 0 1px 0 var(--rim-low);
+}
+.chip, .program, .app, .source, .secondary { background: var(--well); }
+.program, .app, .chip { border-radius: 999px; }
+@media (hover: hover) { .program:hover:not(:disabled), .app:hover:not(:disabled), .secondary:hover:not(:disabled) { background: var(--well-hover); } }
+.program.selected, .app.selected {
+  background: var(--active); color: var(--active-fg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), 0 6px 18px -8px var(--glow);
+}
+.modes, .options { background: var(--well); border-radius: 999px; }
+.options { border-radius: 24px; }
+.mode, .option { border-radius: 999px; }
+.mode.selected, .option.selected { background: var(--raised); color: var(--fg); box-shadow: inset 0 1px 0 var(--rim-soft), 0 4px 12px -6px var(--drop); }
+.source { border-radius: 999px; }
+
+/* Round glass buttons. */
+.round, .power, .icon-button {
+  border: 0;
+  background: var(--well);
+  color: var(--fg);
+  box-shadow: inset 0 1px 0 var(--rim-soft), inset 0 0 0 1px var(--rim-low);
+}
+@media (hover: hover) { .round:hover:not(:disabled), .power:hover:not(:disabled), .icon-button:hover:not(:disabled) { background: var(--well-hover); } }
+.power.active, .power.on {
+  background: var(--active); color: var(--active-fg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), 0 8px 22px -8px var(--glow);
+}
+
+/* Capsule buttons. */
+.primary, .secondary { border-radius: 999px; }
+.primary { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 10px 22px -12px var(--drop); }
+
+/* Pill sliders: a thick capsule that fills, no thumb. --v is kept in sync by fillRanges(). */
+input[type=range] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: var(--h, 30px);
+  border-radius: 999px;
+  margin: 0;
+  cursor: pointer;
+  background: linear-gradient(90deg, var(--fill, var(--slider)) 0 var(--v, 0%), var(--track) var(--v, 0%) 100%);
+  box-shadow: inset 0 0 0 1px var(--rim-low), inset 0 1px 2px rgba(0, 0, 0, .06);
+  accent-color: var(--fg);
+}
+input[type=range]::-webkit-slider-runnable-track { height: var(--h, 30px); background: transparent; border: 0; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 2px; height: var(--h, 30px); background: transparent; border: 0; box-shadow: none; }
+input[type=range]::-moz-range-track { height: var(--h, 30px); background: transparent; border: 0; }
+input[type=range]::-moz-range-thumb { width: 0; height: 0; border: 0; background: transparent; }
+
+h2 { letter-spacing: -.022em; }
+::selection { background: var(--active); color: var(--active-fg); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .round, .power, .icon-button, .chip, .program, .app, .option, .mode, .primary, .secondary {
+    transition: background-color .25s cubic-bezier(.2, .8, .2, 1), color .25s, box-shadow .35s cubic-bezier(.2, .8, .2, 1), transform .2s;
+  }
+  button:active:not(:disabled) { transform: scale(.96); }
+}
+
+/* Accessibility settings (System Settings → Accessibility → Display).
+ * Reduce transparency: the glass turns frosted-solid, so text never sits on a busy backdrop.
+ * Increase contrast: near-solid panels, darker secondary text and a defined edge. */
+@media (prefers-reduced-transparency: reduce) {
+  .light, .glass.light, .signature.light { --glass: rgba(246, 242, 237, .97); --glass-strong: rgba(250, 247, 243, .98); --well: rgba(20, 26, 36, .05); }
+  .dark, .glass.dark, .signature.dark { --glass: rgba(41, 30, 24, .97); --glass-strong: rgba(48, 36, 29, .98); --well: rgba(255, 255, 255, .06); }
+  .tv, .vacuum, .dishwasher, .printer, .network, .energy, .tesla, .weather, .camera, ha-card.coffee { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+/* Reduced effects (`effects: reduced`, forwarded from the home card): the frosted-solid material
+ * above, and flat panels. Backdrop blur and the layered outset shadows are re-rasterised on every
+ * scroll frame, which is what makes weak GPUs stutter; one inset rim keeps the edge for free. */
+:host([effects="reduced"]) .light, :host([effects="reduced"]) .glass.light, :host([effects="reduced"]) .signature.light { --glass: rgba(246, 242, 237, .97); --glass-strong: rgba(250, 247, 243, .98); --well: rgba(20, 26, 36, .05); }
+:host([effects="reduced"]) .dark, :host([effects="reduced"]) .glass.dark, :host([effects="reduced"]) .signature.dark { --glass: rgba(41, 30, 24, .97); --glass-strong: rgba(48, 36, 29, .98); --well: rgba(255, 255, 255, .06); }
+:host([effects="reduced"]) * { -webkit-backdrop-filter: none; backdrop-filter: none; }
+:host([effects="reduced"]) .tv, :host([effects="reduced"]) .vacuum, :host([effects="reduced"]) .dishwasher, :host([effects="reduced"]) .printer, :host([effects="reduced"]) .network, :host([effects="reduced"]) .energy, :host([effects="reduced"]) .tesla, :host([effects="reduced"]) .weather, :host([effects="reduced"]) .camera, :host([effects="reduced"]) ha-card.coffee { box-shadow: inset 0 0 0 1px var(--rim-low); }
+:host([effects="reduced"]) .car img, :host([effects="reduced"]) .dishwasher .product { -webkit-box-reflect: none; }
+@media (prefers-contrast: more) {
+  .light, .glass.light, .signature.light { --glass: rgba(255, 255, 255, .95); --glass-strong: #fff; --muted: #2a313b; --rim-low: rgba(18, 22, 29, .38); }
+  .dark, .glass.dark, .signature.dark { --glass: rgba(30, 22, 18, .96); --glass-strong: rgba(38, 28, 23, .98); --muted: #ece2d8; --rim-low: rgba(255, 255, 255, .5); }
+}
