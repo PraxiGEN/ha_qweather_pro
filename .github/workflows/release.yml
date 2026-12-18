@@ -93,7 +93,6 @@ jobs:
           name: v${{ steps.check.outputs.version }} - ${{ steps.check.outputs.commit_title }}
           files: |
             ${{ steps.check.outputs.comp_name }}.zip
-            custom_components/${{ steps.check.outputs.comp_name }}/www/glass-weather-card.js
           draft: true
           prerelease: ${{ steps.check.outputs.is_prerelease }}
           generate_release_notes: true
