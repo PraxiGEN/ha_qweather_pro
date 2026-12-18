@@ -16,6 +16,6 @@
     "@happy-dom/global-registrator": "^21.0.4",
     "esbuild": "^0.28.0",
     "happy-dom": "^21.0.4",
-    "typescript": "^5.6.0"
+    "typescript": "^7.0.0"
   }
 }
