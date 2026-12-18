@@ -62,7 +62,7 @@ jobs:
 
       - name: Download Flatwhite Weather Card bundle
         if: steps.check.outputs.compare_result == 'success'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: flatwhite-weather-card
           path: custom_components/${{ steps.check.outputs.comp_name }}/www
