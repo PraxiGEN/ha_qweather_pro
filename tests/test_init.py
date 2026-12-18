@@ -186,7 +186,7 @@ def test_frontend_js_names_include_glass_weather_card_for_custom_ui():
     assert _frontend_js_names([SimpleNamespace(data={CONF_CUSTOM_UI: True})]) == [
         "qweather-pro-card.js",
         "qweather-pro-i18n.js",
-        "ha-glass-weather-card.js",
+        "glass-weather-card.js",
     ]
     assert _frontend_js_names([SimpleNamespace(data={CONF_CUSTOM_MORE_INFO: True})]) == [
         "qweather-pro-more-info.js",
