@@ -92,18 +92,18 @@ entity: weather.qweather_pro_<城市名>_weather
 
 <a href="../img/和风天气卡片-深色.jpeg"><img src="../img/和风天气卡片-深色.jpeg" alt="QWeather Pro 卡片（深色）" width="300"></a>
 
-### Flatwhite Weather Card
+### Glass Weather Card
 
-2.0.0 新增：随集成一起打包的液态玻璃风格卡片，开启 `custom_ui` 后自动可用。它同样适用于任意 Home Assistant `weather` 实体；如需在 QWeather Pro 之外使用，可从 Release 附件下载 `flatwhite-weather-card.js`，再作为模块型 Lovelace 资源添加。
+2.0.0 新增（原名 Flatwhite Weather Card），2.0.1 更名：随集成一起打包的液态玻璃风格卡片，开启 `custom_ui` 后自动可用。它同样适用于任意 Home Assistant `weather` 实体；如需在 QWeather Pro 之外使用，可从 Release 附件下载 `glass-weather-card.js`，再作为模块型 Lovelace 资源添加。
 
 ```yaml
-type: custom:flatwhite-weather-card
+type: custom:glass-weather-card
 entity: weather.qweather_pro_<城市名>_weather
 ```
 
 | 宽版（深色） | 窄版（浅色） | 窄版（天气背景） |
 | --- | --- | --- |
-| [![Flatwhite Weather Card，宽版深色](../img/Flatwhite-宽版-深色.jpeg)](../img/Flatwhite-宽版-深色.jpeg) | [![Flatwhite Weather Card，窄版浅色](../img/Flatwhite-窄版-白背景.jpeg)](../img/Flatwhite-窄版-白背景.jpeg) | [![Flatwhite Weather Card，窄版天气背景](../img/Flatwhite-窄版-背景.jpeg)](../img/Flatwhite-窄版-背景.jpeg) |
+| [![Glass Weather Card，宽版深色](../img/Flatwhite-宽版-深色.jpeg)](../img/Flatwhite-宽版-深色.jpeg) | [![Glass Weather Card，窄版浅色](../img/Flatwhite-窄版-白背景.jpeg)](../img/Flatwhite-窄版-白背景.jpeg) | [![Glass Weather Card，窄版天气背景](../img/Flatwhite-窄版-背景.jpeg)](../img/Flatwhite-窄版-背景.jpeg) |
 
 **布局**
 
@@ -120,7 +120,7 @@ entity: weather.qweather_pro_<城市名>_weather
 | `air_quality_entity` | `sensor.*` | 可选空气质量传感器；默认自动识别配套传感器 `sensor.<base>_air_quality` / `sensor.<base>_aqi` |
 | `details_style` | `auto`（默认）、`tiles`、`capsules` | `auto` 在容器宽度 ≤640 px 时使用胶囊，宽版使用 2×2 磁贴 |
 | `appearance` | `auto`（默认）、`light`、`dark` | 跟随 Home Assistant 主题，或强制浅色 / 深色 |
-| `backdrop` | `stone`、`coffee`、`sky`、`weather` | 可选的 Flatwhite 页面背景（玻璃后方）；不填则无背景，`weather` 随天气状况与时间变化 |
+| `backdrop` | `stone`、`coffee`、`sky`、`weather` | 可选的页面背景（玻璃后方）；不填则无背景，`weather` 随天气状况与时间变化 |
 | `effects` | `full`（默认）、`reduced` | `reduced` 关闭模糊与多层阴影，适合性能较弱的设备 |
 
 卡片通过 `weather.get_forecasts` 读取预报；气象预警、降水简报与生活指数来自 QWeather Pro 的配套传感器及 `qweather_pro.get_weather` 服务，其他集成在缺少相应数据时自动省略这些区块。
