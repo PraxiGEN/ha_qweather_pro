@@ -51,7 +51,7 @@ Or manually:
 
 - **Documentation:** [Configuration & Usage Guide (DOCS.md)](md/DOCS.md) | [Release Notes (CHANGELOG.md)](md/CHANGELOG.md)
 - **Credits:** [dscao/qweather](https://github.com/dscao/qweather) (basis of the deep refactor).
-- **Contributing:** Issues and Pull Requests are welcome.
+- **Contributing:** Issues and Pull Requests are welcome. Please read [CONTRIBUTING.md](https://github.com/PraxiGEN/.github/blob/main/CONTRIBUTING.md) before contributing.
 - **AI Assistance:** Developed with the help of AI coding agents.
 - **Disclaimer:** This project is not officially affiliated with QWeather. Meteorological data is provided by QWeather; please comply with its API usage policies.
 - **License:** [MIT](LICENSE).

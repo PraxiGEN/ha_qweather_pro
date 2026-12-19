@@ -51,7 +51,7 @@
 
 - **文档：** [配置与教程](md/DOCS_CN.md) | [更新历史](md/CHANGELOG_CN.md)
 - **感谢：** [dscao/qweather](https://github.com/dscao/qweather)（原版深度重构基础）。
-- **贡献：** 欢迎提交 Issues 或 Pull Requests。
+- **贡献：** 欢迎提交 Issues 或 Pull Requests，参与前请阅读 [CONTRIBUTING.md](https://github.com/PraxiGEN/.github/blob/main/CONTRIBUTING.md)。
 - **AI 协作：** 在 AI 编码助手协助下完成开发。
 - **声明：** 本项目与和风天气官方无隶属关系，气象数据由和风天气 (QWeather) 提供，请遵守和风天气的 API 使用协议。
 - **许可：** [MIT](LICENSE)。
