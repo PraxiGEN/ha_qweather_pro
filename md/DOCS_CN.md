@@ -1,8 +1,16 @@
 # 使用指南 (Documentation)
 
-适用于和风天气 Pro 2.0.0 及以上版本。最低 Home Assistant 版本：**2026.9.0**。截图可点击查看大图。
+适用于和风天气 Pro 2.0.0 及以上版本。最低 Home Assistant 版本：**2026.9.0**。
 
-## 配置模型
+## 📑 目录
+
+- [配置模型](#配置模型)
+- [配置](#配置)
+- [仪表盘卡片](#仪表盘卡片)
+- [天气数据服务](#天气数据服务)
+- [从 1.x 升级](#从-1x-升级)
+
+## 🧩 配置模型
 
 2.0.0 以 1.3.x 引入的子条目结构为唯一结构：
 
@@ -77,9 +85,9 @@
 
 ## 🎴 仪表盘卡片
 
-只有当至少一个位置开启了 `custom_ui` 或 `custom_more_info` 时，前端资源才会注册。开启开关后按 Home Assistant 提示重载或重启，再在 Lovelace 仪表盘添加卡片。
+自定义卡片仅在至少一个位置开启了「启用自定义前端 UI 支持」（`custom_ui`）时才会注册；「覆盖原生详情弹窗」（`custom_more_info`）只注入详情弹窗脚本，不注册卡片。开启后按 Home Assistant 提示重载或重启，再在 Lovelace 仪表盘添加卡片。
 
-### QWeather Pro 卡片
+### QWeather Pro Card
 
 集成内置的原生 SVG 卡片（零外部依赖）：
 
@@ -94,7 +102,7 @@ entity: weather.qweather_pro_<城市名>_weather
 
 ### Glass Weather Card
 
-2.0.0 新增（原名 Flatwhite Weather Card），2.0.1 更名：随集成一起打包的液态玻璃风格卡片，开启 `custom_ui` 后自动可用。它同样适用于任意 Home Assistant `weather` 实体；如需在 QWeather Pro 之外使用，可从 Release 附件下载 `glass-weather-card.js`，再作为模块型 Lovelace 资源添加。
+随集成一起打包的液态玻璃风格卡片，开启 `custom_ui` 后自动可用；同样适用于任意 Home Assistant `weather` 实体。
 
 ```yaml
 type: custom:glass-weather-card
@@ -103,16 +111,16 @@ entity: weather.qweather_pro_<城市名>_weather
 
 | 宽版（深色） | 窄版（浅色） | 窄版（天气背景） |
 | --- | --- | --- |
-| [![Glass Weather Card，宽版深色](../img/Flatwhite-宽版-深色.jpeg)](../img/Flatwhite-宽版-深色.jpeg) | [![Glass Weather Card，窄版浅色](../img/Flatwhite-窄版-白背景.jpeg)](../img/Flatwhite-窄版-白背景.jpeg) | [![Glass Weather Card，窄版天气背景](../img/Flatwhite-窄版-背景.jpeg)](../img/Flatwhite-窄版-背景.jpeg) |
+| <a href="../img/Glass-宽版-深色.jpeg"><img src="../img/Glass-宽版-深色.jpeg" alt="Glass Weather Card，宽版深色" width="240"></a> | <a href="../img/Glass-窄版-白背景.jpeg"><img src="../img/Glass-窄版-白背景.jpeg" alt="Glass Weather Card，窄版浅色" width="240"></a> | <a href="../img/Glass-窄版-背景.jpeg"><img src="../img/Glass-窄版-背景.jpeg" alt="Glass Weather Card，窄版天气背景" width="240"></a> |
 
-**布局**
+#### 布局
 
 - 当前天气、可横向滑动的逐小时预报条（最多 10 个时段，降水量从 0.2 mm 起显示）以及同一刻度下的 6 日温度区间条。
 - 宽版卡片将逐日预报移到右侧栏，并在底部常驻最多 3 个常用生活指数（穿衣、感冒、运动优先）；没有生活指数时改显示日出 / 日落 / 昼长。点击指数胶囊打开完整生活指数列表与说明；点击当前天气打开 Home Assistant 原生「更多信息」弹窗。
 - 气象预警与分钟级降水简报以胶囊形式排在信息行最前；点击后打开详情弹窗：完整预警（发布单位、发布时间、防御指南）或未来两小时降水简报（含 5 分钟降水柱状条）。无生效预警、未来两小时无降水时自动隐藏。
 - 额外数据（空气质量、体感温度、气压、能见度、露点、云量）在宽版显示为带标签的 2×2 磁贴，在窄版显示为紧凑胶囊；缺失的读数自动省略。
 
-**配置项**
+#### 配置项
 
 | 配置项 | 取值 | 说明 |
 | --- | --- | --- |
@@ -125,7 +133,7 @@ entity: weather.qweather_pro_<城市名>_weather
 
 卡片通过 `weather.get_forecasts` 读取预报；气象预警、降水简报与生活指数来自 QWeather Pro 的配套传感器及 `qweather_pro.get_weather` 服务，其他集成在缺少相应数据时自动省略这些区块。
 
-## 天气数据服务
+## 🛠 天气数据服务
 
 在「开发者工具 > 动作」中调用 `qweather_pro.get_weather`，可从天气实体、设备或区域获取完整数据。使用 `keys` 限制返回的数据块：
 
@@ -141,7 +149,7 @@ data:
 
 可用 keys：`city`、`now`、`daily`、`hourly`、`aqi`、`warning`、`indices`、`weather_abstract`、`minutely_detail`、`minutely_summary`、`update_time`、`attributions`。省略 `keys` 时返回全部数据。
 
-## 从 1.x 升级
+## ⬆️ 从 1.x 升级
 
 **[ACTION REQUIRED]** 1.2.x 不能直达 2.0.0。
 
