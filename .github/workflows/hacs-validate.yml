@@ -11,9 +11,6 @@ permissions: {}
 
 jobs:
   validate-hacs:
-    runs-on: "ubuntu-latest"
-    steps:
-      - name: HACS validation
-        uses: "hacs/action@main"
-        with:
-          category: "integration"
+    uses: PraxiGEN/.github/.github/workflows/hacs-validate.yml@v1
+    with:
+      category: integration
