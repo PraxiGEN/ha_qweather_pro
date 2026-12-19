@@ -16,6 +16,7 @@
 - 卡片元素、可视化编辑器与独立构建物统一更名为 `glass-weather-card` / `glass-weather-card.js`；移除集成仓库内的卡片源码及专用 CI 工作流。
 - 发版工作流改为从 `PraxiGEN/ha-glass-weather-card` 按 `card-release.txt` 锁定的 tag 拉取并校验 `.sha256`，再将 `www/glass-weather-card.js` 打进集成包。
 - README、DOCS 与 CHANGELOG 同步更新为新的卡片名称。
+- 集成仓库不再单独分发 `glass-weather-card.js` Release 附件；独立使用请到 [ha-glass-weather-card](https://github.com/PraxiGEN/ha-glass-weather-card/releases) 下载（开启 `custom_ui` 时仍内置于 `qweather_pro.zip`）。
 
 ---
 
