@@ -58,18 +58,17 @@ jobs:
             echo "❌ 错误：新版本 $NEW_VERSION 并不大于旧版本 $OLD_VERSION。跳过发布。"
           fi
 
-      # 按 card-release.txt 锁定的 tag 拉取独立卡片仓库的 Release 构建物
+      # 按 card-release.txt 锁定的 tag 拉取独立卡片仓库（公开仓库）的 Release 构建物
+      # 注意：GITHUB_TOKEN 仅对当前仓库有效，不能用于跨仓库 API；公开资产直接走下载直链
       - name: Download Glass Weather Card bundle
         if: steps.check.outputs.compare_result == 'success'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           CARD_TAG=$(head -n 1 card-release.txt | tr -d '\r\n')
-          CARD_REPO=PraxiGEN/ha-glass-weather-card
           CARD_ASSET=glass-weather-card.js
+          CARD_URL="https://github.com/PraxiGEN/ha-glass-weather-card/releases/download/$CARD_TAG"
           test -n "$CARD_TAG" || { echo "card-release.txt 为空"; exit 1; }
-          gh release download "$CARD_TAG" -R "$CARD_REPO" \
-            -p "$CARD_ASSET" -p "$CARD_ASSET.sha256" --clobber
+          curl -fsSL -o "$CARD_ASSET" "$CARD_URL/$CARD_ASSET"
+          curl -fsSL -o "$CARD_ASSET.sha256" "$CARD_URL/$CARD_ASSET.sha256"
           sha256sum -c "$CARD_ASSET.sha256"
           cp "$CARD_ASSET" "custom_components/${{ steps.check.outputs.comp_name }}/www/$CARD_ASSET"
 
