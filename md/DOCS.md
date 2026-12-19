@@ -2,7 +2,15 @@
 
 Applies to QWeather Pro 2.0.0 and later. Minimum Home Assistant version: **2026.9.0**. Screenshots can be clicked to open the full-size image.
 
-## Configuration Model
+## 📑 Contents
+
+- [Configuration Model](#configuration-model)
+- [Configuration](#configuration)
+- [Dashboard Cards](#dashboard-cards)
+- [Weather Data Service](#weather-data-service)
+- [Upgrading from 1.x](#upgrading-from-1x)
+
+## 🧩 Configuration Model
 
 2.0.0 uses the 1.3.x subentry structure as its only structure:
 
@@ -77,7 +85,7 @@ On submit, the integration validates the credentials using the coordinates of th
 
 ## 🎴 Dashboard Cards
 
-Frontend resources are registered only when at least one location enables `custom_ui` or `custom_more_info`. After enabling a switch, follow any Home Assistant prompt to reload or restart, then add a card to a Lovelace dashboard.
+Custom cards are registered only when at least one location enables "Enable custom UI support" (`custom_ui`); "Override the native more-info dialog" (`custom_more_info`) only injects the more-info dialog script and does not register cards. After enabling the switch, follow any Home Assistant prompt to reload or restart, then add a card to a Lovelace dashboard.
 
 ### QWeather Pro Card
 
@@ -94,7 +102,9 @@ Replace `<city>` with the entity ID created for that location. The card supports
 
 ### Glass Weather Card
 
-Added in 2.0.0 as Flatwhite Weather Card and renamed in 2.0.1: a Liquid Glass weather card bundled with the integration and available whenever `custom_ui` is enabled. It also works with any Home Assistant `weather` entity; to use it outside QWeather Pro, download `glass-weather-card.js` from the Release assets and add it as a module Lovelace resource.
+A Liquid Glass weather card bundled with the integration and available whenever `custom_ui` is enabled. It also works with any Home Assistant `weather` entity.
+
+To use it outside QWeather Pro, download `glass-weather-card.js` from the [ha-glass-weather-card](https://github.com/PraxiGEN/ha-glass-weather-card/releases) Release assets and add it as a module Lovelace resource.
 
 ```yaml
 type: custom:glass-weather-card
@@ -103,16 +113,16 @@ entity: weather.qweather_pro_<city>_weather
 
 | Wide (dark) | Narrow (light) | Narrow (weather backdrop) |
 | --- | --- | --- |
-| [![Glass Weather Card, wide dark](../img/Flatwhite-宽版-深色.jpeg)](../img/Flatwhite-宽版-深色.jpeg) | [![Glass Weather Card, narrow light](../img/Flatwhite-窄版-白背景.jpeg)](../img/Flatwhite-窄版-白背景.jpeg) | [![Glass Weather Card, narrow backdrop](../img/Flatwhite-窄版-背景.jpeg)](../img/Flatwhite-窄版-背景.jpeg) |
+| <a href="../img/Glass-宽版-深色.jpeg"><img src="../img/Glass-宽版-深色.jpeg" alt="Glass Weather Card, wide dark" width="240"></a> | <a href="../img/Glass-窄版-白背景.jpeg"><img src="../img/Glass-窄版-白背景.jpeg" alt="Glass Weather Card, narrow light" width="240"></a> | <a href="../img/Glass-窄版-背景.jpeg"><img src="../img/Glass-窄版-背景.jpeg" alt="Glass Weather Card, narrow backdrop" width="240"></a> |
 
-**Layout**
+#### Layout
 
 - Current conditions, a horizontally scrollable upcoming-hours strip (up to 10 entries, precipitation shown from 0.2 mm) and a six-day temperature-range chart on one shared scale.
 - Wide cards move the week list to a right-hand sidebar and pin up to three everyday lifestyle indices (clothing, flu and sport priority) underneath; when no indices are available, the strip shows sunrise / sunset / daylight instead. Clicking an index chip opens the full lifestyle index list with descriptions, while clicking the current conditions opens Home Assistant's more-info dialog.
 - Weather warnings and the minutely precipitation briefing appear as compact pills at the start of the facts row. Clicking them opens detail dialogs: the full alert (issuer, issue time, safety instructions) or the two-hour precipitation summary with 5-minute bars. Inactive warnings and dry briefings hide automatically.
 - Additional readings (air quality, feels-like temperature, pressure, visibility, dew point, cloud cover) render as labelled 2×2 tiles on wide cards and compact capsules on narrow cards. Missing values are omitted.
 
-**Options**
+#### Options
 
 | Option | Values | Description |
 | --- | --- | --- |
@@ -125,7 +135,7 @@ entity: weather.qweather_pro_<city>_weather
 
 The card reads forecasts through `weather.get_forecasts`. Weather warnings, the precipitation briefing and lifestyle indices are loaded from QWeather Pro companion sensors and the `qweather_pro.get_weather` service; other integrations simply omit those blocks when the data is unavailable.
 
-## Weather Data Service
+## 🛠 Weather Data Service
 
 Use `qweather_pro.get_weather` to fetch the full dataset from a weather entity, device or area through Developer Tools > Actions. Pass `keys` to limit the response to specific blocks:
 
@@ -141,7 +151,7 @@ data:
 
 Supported keys: `city`, `now`, `daily`, `hourly`, `aqi`, `warning`, `indices`, `weather_abstract`, `minutely_detail`, `minutely_summary`, `update_time`, `attributions`. Omit `keys` to return everything.
 
-## Upgrading from 1.x
+## ⬆️ Upgrading from 1.x
 
 **[ACTION REQUIRED]** 1.2.x cannot jump directly to 2.0.0.
 
