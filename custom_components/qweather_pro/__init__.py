@@ -81,7 +81,7 @@ def _frontend_js_names(location_subentries: list[Any]) -> list[str]:
     """按子条目选项并集汇总需要注入的前端 JS 文件名."""
     names: list[str] = []
     if any(s.data.get(CONF_CUSTOM_UI) for s in location_subentries):
-        names += ["qweather-pro-card.js", "qweather-pro-i18n.js", "flatwhite-weather-card.js"]
+        names += ["qweather-pro-card.js", "qweather-pro-i18n.js", "glass-weather-card.js"]
     if any(s.data.get(CONF_CUSTOM_MORE_INFO) for s in location_subentries):
         names += ["qweather-pro-more-info.js", "qweather-pro-i18n.js"]
     return names
