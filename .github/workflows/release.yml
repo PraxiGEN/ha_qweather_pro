@@ -1,25 +1,23 @@
 name: Auto Release Draft
 
 on:
-  workflow_run:
-    workflows: ["Build Flatwhite Weather Card"]
-    types: [completed]
+  push:
     branches: [main]
+    paths:
+      - 'custom_components/**/manifest.json'
+  workflow_dispatch:
 
 permissions:
   contents: write
-  actions: read
 
 jobs:
   build-and-draft:
-    if: github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
           fetch-depth: 0
 
       # 版本号严格比较
@@ -60,18 +58,23 @@ jobs:
             echo "❌ 错误：新版本 $NEW_VERSION 并不大于旧版本 $OLD_VERSION。跳过发布。"
           fi
 
-      - name: Download Flatwhite Weather Card bundle
+      # 按 card-release.txt 锁定的 tag 拉取独立卡片仓库（公开仓库）的 Release 构建物
+      # 注意：GITHUB_TOKEN 仅对当前仓库有效，不能用于跨仓库 API；公开资产直接走下载直链
+      - name: Download Glass Weather Card bundle
         if: steps.check.outputs.compare_result == 'success'
-        uses: actions/download-artifact@v8
-        with:
-          name: flatwhite-weather-card
-          path: custom_components/${{ steps.check.outputs.comp_name }}/www
-          run-id: ${{ github.event.workflow_run.id }}
-          github-token: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          CARD_TAG=$(head -n 1 card-release.txt | tr -d '\r\n')
+          CARD_ASSET=glass-weather-card.js
+          CARD_URL="https://github.com/PraxiGEN/ha-glass-weather-card/releases/download/$CARD_TAG"
+          test -n "$CARD_TAG" || { echo "card-release.txt 为空"; exit 1; }
+          curl -fsSL -o "$CARD_ASSET" "$CARD_URL/$CARD_ASSET"
+          curl -fsSL -o "$CARD_ASSET.sha256" "$CARD_URL/$CARD_ASSET.sha256"
+          sha256sum -c "$CARD_ASSET.sha256"
+          cp "$CARD_ASSET" "custom_components/${{ steps.check.outputs.comp_name }}/www/$CARD_ASSET"
 
       - name: Verify card bundle
         if: steps.check.outputs.compare_result == 'success'
-        run: test -s custom_components/${{ steps.check.outputs.comp_name }}/www/flatwhite-weather-card.js
+        run: test -s custom_components/${{ steps.check.outputs.comp_name }}/www/glass-weather-card.js
 
       # 构建 ZIP
       - name: Create ZIP file
@@ -89,10 +92,9 @@ jobs:
           name: v${{ steps.check.outputs.version }} - ${{ steps.check.outputs.commit_title }}
           files: |
             ${{ steps.check.outputs.comp_name }}.zip
-            custom_components/${{ steps.check.outputs.comp_name }}/www/flatwhite-weather-card.js
           draft: true
           prerelease: ${{ steps.check.outputs.is_prerelease }}
           generate_release_notes: true
-          target_commitish: ${{ github.event.workflow_run.head_sha }}
+          target_commitish: ${{ github.sha }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
