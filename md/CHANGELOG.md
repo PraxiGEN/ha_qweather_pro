@@ -2,6 +2,24 @@
 
 <!-- Update rule: this file is only updated for substantial feature releases (feat/minor); patch versions are not listed here and are covered by GitHub Releases generated notes. -->
 
+### 🧹 v2.0.1 - Glass Weather Card Rename and Standalone Card Release
+
+The bundled Liquid Glass weather card is renamed from **Flatwhite Weather Card** to **Glass Weather Card** (`custom:glass-weather-card`) and is now released from its own repository, [PraxiGEN/ha-glass-weather-card](https://github.com/PraxiGEN/ha-glass-weather-card). The integration's release workflow downloads the pinned `glass-weather-card.js` Release asset and verifies its SHA-256 before bundling it as a Lovelace resource.
+
+> ⚠️ **Action required if you used the 2.0.0 card**
+>
+> - Update dashboard YAML from `type: custom:flatwhite-weather-card` to `type: custom:glass-weather-card`; the old element name is not kept as an alias.
+> - Replace manually registered `flatwhite-weather-card.js` Lovelace resources with `glass-weather-card.js`.
+
+#### 🔧 Key changes
+
+- Renamed the card element, visual editor and standalone bundle to `glass-weather-card` / `glass-weather-card.js`; removed the in-repo card source and its dedicated CI workflows.
+- Release workflow now pulls the pinned tag from `PraxiGEN/ha-glass-weather-card` and verifies `.sha256` before placing `www/glass-weather-card.js` into the integration package.
+- Updated README, DOCS and CHANGELOG to the new card name.
+- The integration repository no longer distributes `glass-weather-card.js` as a standalone Release asset; get it from the [ha-glass-weather-card](https://github.com/PraxiGEN/ha-glass-weather-card/releases) releases instead (it is still bundled inside `qweather_pro.zip` for `custom_ui`).
+
+---
+
 ### 🛠 v2.0.0 - Lean Architecture, Flatwhite Card and Minimum HA 2026.9.0
 
 This is the **first release of the 2.x line**: the 1.x migration layer is removed, only the subentry architecture introduced in 1.3.x is kept, the minimum Home Assistant version is raised to 2026.9.0, and the new **Flatwhite Weather Card** is bundled with the integration.
