@@ -16,6 +16,7 @@ The bundled Liquid Glass weather card is renamed from **Flatwhite Weather Card**
 - Renamed the card element, visual editor and standalone bundle to `glass-weather-card` / `glass-weather-card.js`; removed the in-repo card source and its dedicated CI workflows.
 - Release workflow now pulls the pinned tag from `PraxiGEN/ha-glass-weather-card` and verifies `.sha256` before placing `www/glass-weather-card.js` into the integration package.
 - Updated README, DOCS and CHANGELOG to the new card name.
+- The integration repository no longer distributes `glass-weather-card.js` as a standalone Release asset; get it from the [ha-glass-weather-card](https://github.com/PraxiGEN/ha-glass-weather-card/releases) releases instead (it is still bundled inside `qweather_pro.zip` for `custom_ui`).
 
 ---
 
