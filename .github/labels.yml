@@ -73,3 +73,7 @@
 - name: no-stale
   color: 0e8a16
   description: 长期保留，不参与 stale 自动关闭 / Exempt from stale automation
+
+- name: stale-closed
+  color: ededed
+  description: 过期自动关闭 / Closed as stale

@@ -1,13 +1,5 @@
 name: Close Stale Issues
 
-# This workflow automatically marks inactive issues as stale and closes them if they remain inactive.
-# It is designed to be generic and reusable across repositories.
-# 此工作流自动将长期无活动的问题标记为过期，并在持续无活动时关闭。
-# 设计为通用、可复用，可直接用于其他仓库。
-#
-# Schedule: runs daily at 01:30 UTC
-# 计划：每天 UTC 01:30 运行
-
 on:
   schedule:
     - cron: "30 1 * * *"
@@ -18,64 +10,6 @@ permissions:
 
 jobs:
   stale:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Mark and close stale issues
-        uses: actions/stale@v11
-        with:
-          # === Timing / 时间设置 ===
-          # Days of inactivity before an issue is marked stale
-          # 问题无活动多少天后标记为过期
-          days-before-stale: 15
-
-          # Days after being marked stale before the issue is closed
-          # 标记为过期后多少天关闭问题
-          days-before-close: 5
-
-          # Only process issues, not pull requests
-          # 仅处理问题，不处理拉取请求
-          days-before-pr-stale: -1
-          days-before-pr-close: -1
-
-          # === Exempt labels / 豁免标签 ===
-          # Issues with any of these labels will not be processed
-          # 带有以下标签的问题不会被处理
-          exempt-issue-labels: no-stale
-
-          # === Labels to apply / 要添加的标签 ===
-          stale-issue-label: stale
-          close-issue-label: stale-closed
-
-          # === Messages (bilingual) / 消息（双语）===
-          stale-issue-message: |
-            ## ⏳ Stale Notice · 过期提醒
-          
-            > This issue has been inactive for **15 days**.
-            > 该问题已 **15 天无活动**。
-          
-            💬 If it's still relevant, leave a comment to keep it open.
-            💬 如果问题仍然存在，请留言以保持开启。
-          
-            🕐 It will be **automatically closed in 5 days** if no further activity occurs.
-            🕐 若无进一步活动，将在 **5 天后自动关闭**。
-          
-          close-issue-message: |
-            ## 🔒 Issue Closed · 问题已关闭
-          
-            > It was marked as `stale` for **5 days** with no further activity.
-            > 该问题在标记为 `stale` **5 天**后仍无活动。
-          
-            🔄 If this was closed in error, please **reopen it with a comment**.
-            🔄 如果这是误关，请**留言并重新打开**。
-          
-            ✨ No need to file a duplicate issue — reopening keeps all the history.
-            ✨ 无需重复提交问题，重新打开即可保留全部历史记录。
-
-          # === Behavior / 行为设置 ===
-          # Remove the stale label when the issue is updated
-          # 问题有更新时移除过期标签
-          remove-stale-when-updated: true
-
-          # Maximum operations per run (avoids GitHub API rate limits)
-          # 每次运行最大操作数（避免触发 GitHub API 速率限制）
-          operations-per-run: 30
+    uses: PraxiGEN/.github/.github/workflows/stale.yml@v1
+    with:
+      exempt_issue_labels: no-stale

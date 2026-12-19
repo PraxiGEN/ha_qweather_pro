@@ -2,7 +2,7 @@ name: PR Label Trigger
 
 on:
   pull_request:
-    types: [opened, edited, synchronize]
+    types: [opened, edited, synchronize, reopened, ready_for_review]
 
 permissions: {}
 
@@ -12,9 +12,4 @@ concurrency:
 
 jobs:
   signal:
-    if: ${{ !github.event.pull_request.draft }}
-    runs-on: ubuntu-latest
-    steps:
-      - name: Emit trigger
-        run: |
-          echo "PR #${{ github.event.pull_request.number }} ready for labeling"
+    uses: PraxiGEN/.github/.github/workflows/pr-label-trigger.yml@v1
