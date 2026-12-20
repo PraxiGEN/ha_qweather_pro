@@ -109,14 +109,30 @@ type: custom:glass-weather-card
 entity: weather.qweather_pro_<城市名>_weather
 ```
 
-| 宽版（深色） | 窄版（浅色） | 窄版（天气背景） |
-| --- | --- | --- |
-| <a href="../img/Glass-宽版-深色.jpeg"><img src="../img/Glass-宽版-深色.jpeg" alt="Glass Weather Card，宽版深色" width="240"></a> | <a href="../img/Glass-窄版-白背景.jpeg"><img src="../img/Glass-窄版-白背景.jpeg" alt="Glass Weather Card，窄版浅色" width="240"></a> | <a href="../img/Glass-窄版-背景.jpeg"><img src="../img/Glass-窄版-背景.jpeg" alt="Glass Weather Card，窄版天气背景" width="240"></a> |
+<table align="center">
+  <tr>
+    <td colspan="2" align="center">
+      <a href="../img/Glass-宽版-深色.jpeg"><img src="../img/Glass-宽版-深色.jpeg" width="600" alt="Glass Weather Card，宽版深色"></a>
+      <br>和风（宽版 · 深色）
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <a href="../img/通用-窄版-天气.jpeg"><img src="../img/通用-窄版-天气.jpeg" width="240" alt="Glass Weather Card，通用天气实体窄版"></a>
+      <br>通用（窄版）
+    </td>
+    <td align="center">
+      <a href="../img/Glass-窄版-和风.jpeg"><img src="../img/Glass-窄版-和风.jpeg" width="240" alt="Glass Weather Card，窄版和风天气"></a>
+      <br>和风（窄版）
+    </td>
+  </tr>
+</table>
 
 #### 布局
 
-- 当前天气、可横向滑动的逐小时预报条（最多 10 个时段，降水量从 0.2 mm 起显示）以及同一刻度下的 6 日温度区间条。
-- 宽版卡片将逐日预报移到右侧栏，并在底部常驻最多 3 个常用生活指数（穿衣、感冒、运动优先）；没有生活指数时改显示日出 / 日落 / 昼长。点击指数胶囊打开完整生活指数列表与说明；点击当前天气打开 Home Assistant 原生「更多信息」弹窗。
+- 当前天气、可横向滑动的逐小时预报条（默认当前及未来 10 小时；和风提供超过 24 小时数据时可按 10 / 24 / 48 / 72 / 168 小时切换，降水量从 0.2 mm 起显示）以及同一刻度下的每日温度区间条（默认 6 天，可按 6 / 10 天切换；10 天列表在前 6 行高度内滚动并渐隐）。
+- 宽版卡片将逐日预报移到右侧栏，并在底部单行展示 4 项常用生活指数（穿衣、感冒、运动优先）；没有生活指数时不显示该区域。点击指数胶囊打开完整生活指数列表与说明；点击当前天气打开 Home Assistant 原生「更多信息」弹窗。
+- 温度右侧为控件列：和风多地点时提供位置胶囊，一键切换地点且不重建卡片；小时 / 每日数量胶囊按实体记忆选择。通用天气实体自动隐藏。
 - 气象预警与分钟级降水简报以胶囊形式排在信息行最前；点击后打开详情弹窗：完整预警（发布单位、发布时间、防御指南）或未来两小时降水简报（含 5 分钟降水柱状条）。无生效预警、未来两小时无降水时自动隐藏。
 - 额外数据（空气质量、体感温度、气压、能见度、露点、云量）在宽版显示为带标签的 2×2 磁贴，在窄版显示为紧凑胶囊；缺失的读数自动省略。
 
@@ -125,13 +141,13 @@ entity: weather.qweather_pro_<城市名>_weather
 | 配置项 | 取值 | 说明 |
 | --- | --- | --- |
 | `entity` | `weather.*`（必填） | 要显示的天气实体 |
-| `air_quality_entity` | `sensor.*` | 可选空气质量传感器；默认自动识别配套传感器 `sensor.<base>_air_quality` / `sensor.<base>_aqi` |
 | `details_style` | `auto`（默认）、`tiles`、`capsules` | `auto` 在容器宽度 ≤640 px 时使用胶囊，宽版使用 2×2 磁贴 |
 | `appearance` | `auto`（默认）、`light`、`dark` | 跟随 Home Assistant 主题，或强制浅色 / 深色 |
 | `backdrop` | `stone`、`coffee`、`sky`、`weather` | 可选的页面背景（玻璃后方）；不填则无背景，`weather` 随天气状况与时间变化 |
 | `effects` | `full`（默认）、`reduced` | `reduced` 关闭模糊与多层阴影，适合性能较弱的设备 |
+| `name` | 字符串 | 兼容旧配置保留，卡片不显示标题 |
 
-卡片通过 `weather.get_forecasts` 读取预报；气象预警、降水简报与生活指数来自 QWeather Pro 的配套传感器及 `qweather_pro.get_weather` 服务，其他集成在缺少相应数据时自动省略这些区块。
+卡片通过 `weather.get_forecasts` 读取预报；使用 QWeather Pro 实体时，气象预警、降水简报、生活指数与空气质量全部通过 `qweather_pro.get_weather` 服务读取，不读取任何传感器实体；其他集成缺少相应数据时自动省略这些区块。
 
 ## 🛠 天气数据服务
 
