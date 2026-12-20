@@ -111,14 +111,30 @@ type: custom:glass-weather-card
 entity: weather.qweather_pro_<city>_weather
 ```
 
-| Wide (dark) | Narrow (light) | Narrow (weather backdrop) |
-| --- | --- | --- |
-| <a href="../img/Glass-宽版-深色.jpeg"><img src="../img/Glass-宽版-深色.jpeg" alt="Glass Weather Card, wide dark" width="240"></a> | <a href="../img/Glass-窄版-白背景.jpeg"><img src="../img/Glass-窄版-白背景.jpeg" alt="Glass Weather Card, narrow light" width="240"></a> | <a href="../img/Glass-窄版-背景.jpeg"><img src="../img/Glass-窄版-背景.jpeg" alt="Glass Weather Card, narrow backdrop" width="240"></a> |
+<table align="center">
+  <tr>
+    <td colspan="2" align="center">
+      <a href="../img/Glass-宽版-深色.jpeg"><img src="../img/Glass-宽版-深色.jpeg" width="600" alt="Glass Weather Card, wide dark"></a>
+      <br>QWeather (wide, dark)
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <a href="../img/通用-窄版-天气.jpeg"><img src="../img/通用-窄版-天气.jpeg" width="240" alt="Glass Weather Card, generic weather entity narrow"></a>
+      <br>Generic (narrow)
+    </td>
+    <td align="center">
+      <a href="../img/Glass-窄版-和风.jpeg"><img src="../img/Glass-窄版-和风.jpeg" width="240" alt="Glass Weather Card, QWeather narrow"></a>
+      <br>QWeather (narrow)
+    </td>
+  </tr>
+</table>
 
 #### Layout
 
-- Current conditions, a horizontally scrollable upcoming-hours strip (up to 10 entries, precipitation shown from 0.2 mm) and a six-day temperature-range chart on one shared scale.
-- Wide cards move the week list to a right-hand sidebar and pin up to three everyday lifestyle indices (clothing, flu and sport priority) underneath; when no indices are available, the strip shows sunrise / sunset / daylight instead. Clicking an index chip opens the full lifestyle index list with descriptions, while clicking the current conditions opens Home Assistant's more-info dialog.
+- Current conditions, a horizontally scrollable upcoming-hours strip (current plus the next 10 hours by default; when QWeather Pro provides more than 24 hours of data, switch between 10 / 24 / 48 / 72 / 168 hours; precipitation is shown from 0.2 mm) and daily temperature-range bars on one shared scale (6 days by default with a 6 / 10-day switch; the 10-day list scrolls within a six-row viewport with faded edges).
+- Wide cards move the week list to a right-hand sidebar and show four everyday lifestyle indices (clothing, flu and sport priority) in a single row at the bottom; that area is hidden when no indices are available. Clicking an index chip opens the full lifestyle index list with descriptions, while clicking the current conditions opens Home Assistant's more-info dialog.
+- The controls column beside the temperature holds a location chip when QWeather Pro has multiple locations (one-click switching without rebuilding the card) and hourly / daily count pickers remembered per entity. Hidden for generic weather entities.
 - Weather warnings and the minutely precipitation briefing appear as compact pills at the start of the facts row. Clicking them opens detail dialogs: the full alert (issuer, issue time, safety instructions) or the two-hour precipitation summary with 5-minute bars. Inactive warnings and dry briefings hide automatically.
 - Additional readings (air quality, feels-like temperature, pressure, visibility, dew point, cloud cover) render as labelled 2×2 tiles on wide cards and compact capsules on narrow cards. Missing values are omitted.
 
@@ -127,13 +143,13 @@ entity: weather.qweather_pro_<city>_weather
 | Option | Values | Description |
 | --- | --- | --- |
 | `entity` | `weather.*` (required) | Weather entity to display |
-| `air_quality_entity` | `sensor.*` | Optional AQI sensor; defaults to the auto-detected companion sensor `sensor.<base>_air_quality` / `sensor.<base>_aqi` |
 | `details_style` | `auto` (default), `tiles`, `capsules` | `auto` uses capsules at ≤640 px container width and 2×2 tiles on wider cards |
 | `appearance` | `auto` (default), `light`, `dark` | Follow the Home Assistant theme, or force light / dark |
 | `backdrop` | `stone`, `coffee`, `sky`, `weather` | Optional page backdrop behind the glass; omit for none. `weather` follows the condition and time of day |
 | `effects` | `full` (default), `reduced` | `reduced` removes blur and layered shadows for weaker GPUs |
+| `name` | string | Kept for backward config compatibility; the card shows no title |
 
-The card reads forecasts through `weather.get_forecasts`. Weather warnings, the precipitation briefing and lifestyle indices are loaded from QWeather Pro companion sensors and the `qweather_pro.get_weather` service; other integrations simply omit those blocks when the data is unavailable.
+The card reads forecasts through `weather.get_forecasts`. With QWeather Pro entities, weather warnings, the precipitation briefing, lifestyle indices and air quality all come from the `qweather_pro.get_weather` service without reading any sensor entity; other integrations omit those blocks when the data is unavailable.
 
 ## 🛠 Weather Data Service
 
