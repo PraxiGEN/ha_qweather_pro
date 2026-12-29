@@ -4,11 +4,10 @@ from __future__ import annotations
 import json
 import probatio
 
-from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
+from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse, VALID_ENTITY_ID
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import (
     area_registry as ar,
-    config_validation as cv,
     device_registry as dr,
     entity_registry as er,
 )
@@ -36,7 +35,11 @@ VALID_KEYS: frozenset[str] = frozenset(
 INTERNAL_KEYS: frozenset[str] = frozenset({"cache_freshness"})
 SERVICE_GET_WEATHER_SCHEMA = probatio.Schema(
     {
-        probatio.Optional("entity_id"): cv.entity_ids,
+        probatio.Optional("entity_id"): probatio.All(
+            probatio.Any(str, [str]),
+            lambda v: [e.strip() for e in v.split(",")] if isinstance(v, str) else v,
+            [probatio.Match(VALID_ENTITY_ID)],
+        ),
         probatio.Optional("device_id"): probatio.Any(str, [str]),
         probatio.Optional("area_id"): probatio.Any(str, [str]),
         probatio.Optional("keys"): probatio.All(
