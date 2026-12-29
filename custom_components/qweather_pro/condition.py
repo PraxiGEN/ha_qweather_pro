@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 from homeassistant.components.weather import (
-    ATTR_CONDITION_CLEAR_NIGHT,
     ATTR_CONDITION_CLOUDY,
     ATTR_CONDITION_EXCEPTIONAL,
     ATTR_CONDITION_FOG,
@@ -26,13 +25,6 @@ CONDITION_MAP: dict[str, str] = {
     "103": ATTR_CONDITION_PARTLYCLOUDY,    # 晴间多云
     "104": ATTR_CONDITION_CLOUDY,          # 阴
     
-    # 夜间特殊状态
-    "150": ATTR_CONDITION_CLEAR_NIGHT,     # 晴 (夜)
-    "151": ATTR_CONDITION_CLOUDY,          # 多云 (夜)
-    "152": ATTR_CONDITION_CLOUDY,          # 少云 (夜)
-    "153": ATTR_CONDITION_PARTLYCLOUDY,    # 晴间多云 (夜)
-    "154": ATTR_CONDITION_CLOUDY,          # 阴 (夜)
-
     # 雨
     "300": ATTR_CONDITION_RAINY,           # 阵雨
     "301": ATTR_CONDITION_RAINY,           # 强阵雨

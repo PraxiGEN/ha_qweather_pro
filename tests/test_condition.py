@@ -37,8 +37,9 @@ class TestConditionMap:
         assert CONDITION_MAP["300"] == ATTR_CONDITION_RAINY
         assert CONDITION_MAP["302"] == ATTR_CONDITION_LIGHTNING_RAINY
 
-    def test_night_clear(self):
-        assert CONDITION_MAP["150"] == ATTR_CONDITION_CLEAR_NIGHT
+    def test_v1_has_no_legacy_night_codes(self):
+        # V1 condition 只返回 {text, code}，不再有 150–154 夜间码
+        assert not any(code in CONDITION_MAP for code in ("150", "151", "152", "153", "154"))
 
     def test_snow(self):
         assert CONDITION_MAP["400"] == ATTR_CONDITION_SNOWY
