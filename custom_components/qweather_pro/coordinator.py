@@ -728,7 +728,7 @@ class QWeatherUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             wind = d.get("wind", {})
             wdir = wind.get("direction", {})
             wspeed = wind.get("speed", {})
-            wgust = wind.get("windGust", {})
+            wgust = d.get("windGust", {})
             precip = d.get("precipitation", {})
             amount = precip.get("amount", {})
             intensity = precip.get("intensity", {})
@@ -750,7 +750,7 @@ class QWeatherUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 "native_apparent_temperature": self._to_f(feels.get("value"), 0.0),
                 # humidity (0~1 → %)
                 "native_humidity": self._percent(d.get("humidity"), 0.0),
-                # wind: direction{degree, compass} / speed{value, unit, scale} / windGust{value, unit}
+                # windGust{value, unit} 在 hourly 条目顶层，wind 内仅 direction/speed
                 "native_wind_bearing": self._to_f(wdir.get("degree"), 0.0),
                 "wind_compass": wdir.get("compass"),
                 "native_wind_speed": self._speed_kmh(wspeed.get("value"), 0.0),

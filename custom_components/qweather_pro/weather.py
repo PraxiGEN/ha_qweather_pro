@@ -11,6 +11,7 @@ from homeassistant.components.weather import (
 )
 from homeassistant.const import (
     UnitOfLength,
+    UnitOfPrecipitationDepth,
     UnitOfPressure,
     UnitOfSpeed,
     UnitOfTemperature,
@@ -50,7 +51,7 @@ class HeFengWeather(CoordinatorEntity[QWeatherUpdateCoordinator], WeatherEntity)
 
     entity_description: WeatherEntityDescription
     _attr_has_entity_name = True
-    _attr_native_precipitation_unit = UnitOfLength.MILLIMETERS
+    _attr_native_precipitation_unit = UnitOfPrecipitationDepth.MILLIMETERS
     _attr_native_pressure_unit = UnitOfPressure.HPA
     _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
     _attr_native_visibility_unit = UnitOfLength.KILOMETERS
@@ -129,6 +130,9 @@ class HeFengWeather(CoordinatorEntity[QWeatherUpdateCoordinator], WeatherEntity)
     def _handle_coordinator_update(self) -> None:
         """数据刷新后推送预报订阅者."""
         super()._handle_coordinator_update()
+        if entry := self.coordinator.config_entry:
+            entry.async_create_task(self.hass, self.async_update_listeners(None))
+            return
         self.hass.async_create_task(self.async_update_listeners(None))
 
     async def async_forecast_daily(self) -> list[Forecast] | None:
@@ -194,9 +198,9 @@ class HeFengWeather(CoordinatorEntity[QWeatherUpdateCoordinator], WeatherEntity)
             "icon": h.get("icon"),
             "native_temperature": h.get("native_temperature"),
             "native_apparent_temperature": h.get("native_apparent_temperature"),
-            "native_humidity": h.get("native_humidity"),
-            "native_cloud_coverage": h.get("native_cloud_coverage"),
-            "native_wind_bearing": h.get("native_wind_bearing"),
+            "humidity": h.get("native_humidity"),
+            "cloud_coverage": h.get("native_cloud_coverage"),
+            "wind_bearing": h.get("native_wind_bearing"),
             "wind_compass": h.get("wind_compass"),
             "native_wind_speed": h.get("native_wind_speed"),
             "wind_scale": h.get("wind_scale"),

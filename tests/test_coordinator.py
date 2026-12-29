@@ -153,6 +153,7 @@ def test_parse_hourly():
     assert h["condition"] == "sunny"
     assert h["native_temperature"] == 26.0
     assert h["native_wind_speed"] == 36.0
+    assert h["native_wind_gust_speed"] == 64.8
     assert h["native_precipitation"] == 0.0
 
 def test_parse_indices_uses_suggestion_map():
