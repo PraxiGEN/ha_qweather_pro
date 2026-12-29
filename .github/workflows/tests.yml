@@ -25,6 +25,8 @@ jobs:
           pip install pytest pytest-asyncio
           # 0.13.363 pins homeassistant==2026.9.0 (min supported version); probatio ships as its dependency
           pip install pytest-homeassistant-custom-component==0.13.363
+          # Align with HA 2026.9.0 bluetooth manifest; habluetooth 10.x removed util.recover_adapter needed by fixtures
+          pip install "habluetooth==6.26.11"
           # 安装集成声明的第三方依赖（manifest.json requirements）
           python - <<'PYEOF'
           import json, subprocess, sys
