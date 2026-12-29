@@ -156,6 +156,29 @@ def test_supported_features_include_all_forecasts(weather_entity):
     assert feats & WeatherEntityFeature.FORECAST_HOURLY
     assert feats & WeatherEntityFeature.FORECAST_TWICE_DAILY
 
+def test_native_precipitation_unit_uses_precipitation_depth(weather_entity):
+    from homeassistant.const import UnitOfPrecipitationDepth
+
+    assert weather_entity.native_precipitation_unit == UnitOfPrecipitationDepth.MILLIMETERS
+
+def test_handle_coordinator_update_uses_entry_task(weather_entity, mock_coordinator):
+    """预报推送任务走 config entry 生命周期，未绑定时回退 hass."""
+    from unittest.mock import MagicMock
+
+    weather_entity.hass = MagicMock()
+    weather_entity.async_write_ha_state = MagicMock()
+    weather_entity.async_update_listeners = MagicMock()
+
+    entry = MagicMock()
+    mock_coordinator.config_entry = entry
+    weather_entity._handle_coordinator_update()
+    entry.async_create_task.assert_called_once()
+    weather_entity.hass.async_create_task.assert_not_called()
+
+    mock_coordinator.config_entry = None
+    weather_entity._handle_coordinator_update()
+    weather_entity.hass.async_create_task.assert_called_once()
+
 async def test_forecast_daily_nested_keys(hass, weather_entity):
     fc = await weather_entity.async_forecast_daily()
     assert isinstance(fc, list) and len(fc) == 1
@@ -179,6 +202,10 @@ async def test_forecast_hourly(hass, weather_entity):
     assert len(fc) == 1
     assert fc[0]["condition"] == "sunny"
     assert fc[0]["native_temperature"] == 26.0
+    # HA Forecast 标准键（无 native_ 前缀，weather.get_forecasts 与原生卡片可读）
+    assert fc[0]["humidity"] == 50
+    assert fc[0]["cloud_coverage"] == 10
+    assert fc[0]["wind_bearing"] == 180
 
 async def test_forecast_twice_daily_day_and_night(hass, weather_entity):
     fc = await weather_entity.async_forecast_twice_daily()
