@@ -36,6 +36,22 @@ def test_optional_keys_absent_ok():
     result = SERVICE_GET_WEATHER_SCHEMA({})
     assert "keys" not in result
 
+def test_entity_id_scalar_and_comma_list_normalized():
+    """entity_id 单值、逗号分隔、列表均归一化为合法列表（纯 probatio 校验）."""
+    assert SERVICE_GET_WEATHER_SCHEMA({"entity_id": "weather.qw_a"})["entity_id"] == ["weather.qw_a"]
+    assert SERVICE_GET_WEATHER_SCHEMA(
+        {"entity_id": "weather.qw_a, weather.qw_b"}
+    )["entity_id"] == ["weather.qw_a", "weather.qw_b"]
+    assert SERVICE_GET_WEATHER_SCHEMA(
+        {"entity_id": ["weather.qw_a", "weather.qw_b"]}
+    )["entity_id"] == ["weather.qw_a", "weather.qw_b"]
+
+def test_entity_id_invalid_rejected():
+    with pytest.raises(Exception):
+        SERVICE_GET_WEATHER_SCHEMA({"entity_id": "not_an_entity_id"})
+    with pytest.raises(Exception):
+        SERVICE_GET_WEATHER_SCHEMA({"entity_id": ["weather.qw_a", "bad"]})
+
 def test_as_list_normalization():
     assert _as_list(None) == []
     assert _as_list("city") == ["city"]
