@@ -6,6 +6,10 @@ import time
 from datetime import datetime, timedelta
 from typing import Any
 
+from homeassistant.components.weather import (
+    ATTR_CONDITION_CLEAR_NIGHT,
+    ATTR_CONDITION_SUNNY,
+)
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed
@@ -83,12 +87,13 @@ class QWeatherUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         """分时更新判断."""
         now_ts = time.time()
         now_dt = dt_util.now()
-        is_night = 0 <= now_dt.hour < 5
-        actual_ttl = ttl * 2 if is_night else ttl
+        # 内部缓存降频窗口（0–5 时），与天气昼夜判定无关
+        off_peak = 0 <= now_dt.hour < 5
+        actual_ttl = ttl * 2 if off_peak else ttl
         last_time = self._last_update_times.get(category, 0)
         result = (now_ts - last_time) > actual_ttl
 
-        if result and is_night:
+        if result and off_peak:
             LOGGER.debug("QWeather 深夜降频模式生效: %s 将在 %s 秒后更新", category, actual_ttl)
 
         return result
@@ -177,6 +182,59 @@ class QWeatherUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             return None
 
     @staticmethod
+    def _parse_aware(dt_str: str | None) -> datetime | None:
+        """V1 date-time 字符串 (UTC 或带偏移) → UTC aware datetime，失败返回 None."""
+        if not dt_str:
+            return None
+        try:
+            parsed = dt_util.parse_datetime(dt_str.replace("Z", "+00:00"))
+        except (TypeError, ValueError):
+            return None
+        if parsed is None:
+            return None
+        return dt_util.as_utc(parsed)
+
+    @staticmethod
+    def _astro_windows(daily_raw: list[dict] | None) -> list[tuple[datetime, datetime]]:
+        """从原始 V1 daily[] 提取每日 [sunrise, sunset) 的 UTC aware 区间."""
+        windows: list[tuple[datetime, datetime]] = []
+        for day in daily_raw or []:
+            if not isinstance(day, dict):
+                continue
+            astro = day.get("astro") or {}
+            if not isinstance(astro, dict):
+                continue
+            sr = QWeatherUpdateCoordinator._parse_aware(astro.get("sunrise"))
+            ss = QWeatherUpdateCoordinator._parse_aware(astro.get("sunset"))
+            if sr is not None and ss is not None and ss > sr:
+                windows.append((sr, ss))
+        return windows
+
+    @staticmethod
+    def _is_night(target_dt: datetime | None, windows: list[tuple[datetime, datetime]]) -> bool:
+        """按日出日落判断 target_dt 是否夜间；缺 astro 时回退官方 [07:00, 19:00) 本地时段."""
+        if target_dt is None:
+            return False
+        if target_dt.tzinfo is None:
+            target_dt = dt_util.as_local(target_dt)
+        utc_dt = dt_util.as_utc(target_dt)
+        if windows:
+            return not any(sr <= utc_dt < ss for sr, ss in windows)
+        # 极昼极夜 / astro 缺失：回退官方 daytime 时段（本地时间）
+        return not (7 <= dt_util.as_local(target_dt).hour < 19)
+
+    @staticmethod
+    def _sunny_to_clear_night(
+        condition: str | None,
+        target_dt: datetime | None,
+        windows: list[tuple[datetime, datetime]],
+    ) -> str | None:
+        """仅对晴做夜间态转换（HA 只支持 clear-night 一个夜间态）."""
+        if condition == ATTR_CONDITION_SUNNY and QWeatherUpdateCoordinator._is_night(target_dt, windows):
+            return ATTR_CONDITION_CLEAR_NIGHT
+        return condition
+
+    @staticmethod
     def _collect_attributions(cache: dict) -> list[str]:
         """汇总各端点 attributions (V1 规范要求随数据展示)."""
         seen: list[str] = []
@@ -187,7 +245,13 @@ class QWeatherUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     seen.append(url)
         return seen
 
-    def _merge_now(self, now_raw: dict, daily_first: dict | None, now_dt: datetime) -> dict:
+    def _merge_now(
+        self,
+        now_raw: dict,
+        daily_first: dict | None,
+        now_dt: datetime,
+        daily_raw: list[dict] | None = None,
+    ) -> dict:
         """合并实况：current 优先，缺失时以 daily 当前时段兜底并标记 degraded."""
         degraded = False
         now_raw = now_raw or {}
@@ -196,10 +260,13 @@ class QWeatherUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             # current 请求失败/完全缺失：整段视为降级数据（即使 daily 也无值可兜）
             degraded = True
 
-        # 时段选择：与 V1 时段定义一致 (本地 07:00-19:00 为白天)
-        is_day = 7 <= now_dt.hour < 19
-        seg = daily_first.get("daytime" if is_day else "nighttime", {})
+        # 数据段选择：与 V1 官方时段定义一致 (本地 07:00-19:00 取 daytime 段)，非昼夜判定
+        use_daytime_segment = 7 <= now_dt.hour < 19
+        seg = daily_first.get("daytime" if use_daytime_segment else "nighttime", {})
         seg = seg if isinstance(seg, dict) else {}
+        # 夜间态判定：基于 current.validTime 与原始 daily[].astro 日出日落
+        windows = QWeatherUpdateCoordinator._astro_windows(daily_raw)
+        target_dt = QWeatherUpdateCoordinator._parse_aware(now_raw.get("validTime")) or now_dt
 
         def pick(cur_val: Any, daily_val: Any, default: Any = None) -> Any:
             """current 优先；缺失时用 daily 兜底并标记 degraded."""
@@ -228,14 +295,18 @@ class QWeatherUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         else:
             temp = None
 
+        cond = QWeatherUpdateCoordinator._sunny_to_clear_night(
+            pick(
+                CONDITION_MAP.get(now_condition.get("code")),
+                CONDITION_MAP.get(seg_cond.get("code")), "exceptional"),
+            target_dt, windows)
+
         # 输出字段顺序与 current API 文档保持一致 (便于对照维护)：
         merged = {
             # condition: {text, code}
             "text_cn": pick(
                 now_condition.get("text"), seg_cond.get("text"), "Unknown"),
-            "condition": pick(
-                CONDITION_MAP.get(now_condition.get("code")),
-                CONDITION_MAP.get(seg_cond.get("code")), "exceptional"),
+            "condition": cond,
             "icon": pick(now_condition.get("code"), seg_cond.get("code")),
             # temperature: {value, unit}
             "temp": temp,
@@ -454,12 +525,12 @@ class QWeatherUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 parsed_air[f"{code}_fullname"] = p.get("fullName")
 
         merged_now = self._merge_now(
-            now_raw, daily_list[0] if daily_list else None, now_dt)
+            now_raw, daily_list[0] if daily_list else None, now_dt, daily_list)
 
         return {
             "now": merged_now,
             "daily": self._parse_daily(daily_list),
-            "hourly": self._parse_hourly(hourly_list),
+            "hourly": self._parse_hourly(hourly_list, daily_list),
             "aqi": parsed_air,
             "warning": parsed_warnings,
             "indices": self._parse_indices(indices_list),
@@ -604,24 +675,27 @@ class QWeatherUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 "temp_avg": self._to_f(d.get("temperatureAvg", {}).get("value"), 0.0),
                 # uvIndexMax
                 "uv_index_max": d.get("uvIndexMax"),
-                # daytime / nighttime (时段结构同构)
+                # daytime / nighttime (时段结构同构；nighttime 晴输出 clear-night)
                 "daytime": self._parse_daily_period(d.get("daytime", {})),
-                "nighttime": self._parse_daily_period(d.get("nighttime", {})),
+                "nighttime": self._parse_daily_period(d.get("nighttime", {}), is_night=True),
             })
         return result
 
-    def _parse_daily_period(self, seg: dict) -> dict:
+    def _parse_daily_period(self, seg: dict, is_night: bool = False) -> dict:
         """V1 每日预报 daytime/nighttime 时段解析."""
         cond = seg.get("condition", {})
         wind = seg.get("wind", {})
         precip = seg.get("precipitation", {})
+        # V1 condition 仅 {text, code}，无独立 icon；nighttime 时段的晴按语义转 clear-night
+        condition = CONDITION_MAP.get(cond.get("code"), "exceptional")
+        if is_night and condition == ATTR_CONDITION_SUNNY:
+            condition = ATTR_CONDITION_CLEAR_NIGHT
         return {
             # forecastStartTime / forecastEndTime (时段真实边界，UTC ISO)
             "start": self._to_utc_iso(seg.get("forecastStartTime")),
             "end": self._to_utc_iso(seg.get("forecastEndTime")),
-            # condition: {text, code, icon} (icon 为独立字段，夜间与 code 不同，如 102/152)
             "text": cond.get("text", "Unknown"),
-            "condition": CONDITION_MAP.get(cond.get("code"), "exceptional"),
+            "condition": condition,
             "icon": cond.get("icon") or cond.get("code"),
             # temperatureMax / temperatureMin (时段级温度区间)
             "temp_max": self._to_f(seg.get("temperatureMax", {}).get("value"), 0.0),
@@ -642,11 +716,13 @@ class QWeatherUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             "humidity": self._percent(seg.get("humidity"), 0.0),
         }
 
-    def _parse_hourly(self, data: list) -> list:
+    def _parse_hourly(self, data: list, daily_raw: list[dict] | None = None) -> list:
         """V1 逐小时预报解析 (hours[] → 完整字段，键名与 daily_period 约定一致)."""
+        windows = QWeatherUpdateCoordinator._astro_windows(daily_raw)
         out = []
         for d in data:
             cond = d.get("condition", {})
+            forecast_dt = QWeatherUpdateCoordinator._parse_aware(d.get("forecastTime"))
             temp = d.get("temperature", {})
             feels = d.get("feelsLike", {})
             wind = d.get("wind", {})
@@ -659,12 +735,14 @@ class QWeatherUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             pressure = d.get("pressure", {})
             vis = d.get("visibility", {})
             dew = d.get("dewPoint", {})
+            condition = QWeatherUpdateCoordinator._sunny_to_clear_night(
+                CONDITION_MAP.get(cond.get("code"), "exceptional"), forecast_dt, windows)
             out.append({
                 # forecastTime
                 "datetime": self._to_utc_iso(d.get("forecastTime")),
                 # condition: {text, code}
                 "text": cond.get("text", "Unknown"),
-                "condition": CONDITION_MAP.get(cond.get("code"), "exceptional"),
+                "condition": condition,
                 "icon": cond.get("code"),
                 # temperature: {value, unit}
                 "native_temperature": self._to_f(temp.get("value"), 0.0),
