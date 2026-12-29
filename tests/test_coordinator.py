@@ -1,8 +1,9 @@
 """coordinator 单测：单位换算、V1 解析、实况合并、缓存序列化、智能摘要. 依赖 cryptography/aiohttp，本地无 homeassistant 时自动 skip，由 CI 跑。 为避免构造需要 cryptography 的 coordinator 实例，解析/换算方法采用 unbound 调用 + harness 借用（方法忽略 self），仅验证核心业务逻辑。 运行：``pytest tests/test_coordinator.py -v``。"""
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timezone
 
+from homeassistant.util import dt as dt_util
 import pytest
 
 try:
@@ -90,7 +91,7 @@ def _raw_day():
         "nighttime": {
             "forecastStartTime": "2026-08-16T12:00:00+00:00",
             "forecastEndTime": "2026-08-17T00:00:00+00:00",
-            "condition": {"text": "晴", "code": "150", "icon": "150"},
+            "condition": {"text": "晴", "code": "100"},
             "temperatureMax": {"value": 24},
             "temperatureMin": {"value": 20},
             "wind": {
@@ -224,3 +225,97 @@ def test_generate_smart_abstract_morning():
     assert abstract["period"] == "morning"
     assert abstract["wind_status"] == "windy"
     assert abstract["temp_change_type"] in {"colder", "steady", "warmer"}
+
+# 日出日落昼夜判定（P019 / issue #135）
+
+def _raw_days_two():
+    """两天原始 daily，覆盖跨午夜缓存场景."""
+    day1 = _raw_day()
+    day2 = dict(_raw_day())
+    day2["forecastStartTime"] = "2026-08-17T00:00:00+00:00"
+    day2["forecastEndTime"] = "2026-08-18T00:00:00+00:00"
+    day2["astro"] = {
+        "sunrise": "2026-08-17T05:31:00+00:00",
+        "sunset": "2026-08-17T18:46:00+00:00",
+    }
+    return [day1, day2]
+
+def _at(utc_str: str) -> datetime:
+    return QWeatherUpdateCoordinator._parse_aware(utc_str)
+
+def test_parse_aware_utc_and_offset():
+    assert _at("2026-08-16T20:00:00Z") == _at("2026-08-17T04:00:00+08:00")
+    assert _at("2026-08-16T20:00:00Z").tzinfo is not None
+    assert QWeatherUpdateCoordinator._parse_aware(None) is None
+    assert QWeatherUpdateCoordinator._parse_aware("bad") is None
+
+def test_astro_windows_extracts_each_day():
+    windows = QWeatherUpdateCoordinator._astro_windows(_raw_days_two())
+    assert len(windows) == 2
+    assert windows[0] == (_at("2026-08-16T05:30:00Z"), _at("2026-08-16T18:45:00Z"))
+    assert QWeatherUpdateCoordinator._astro_windows(None) == []
+
+def test_is_night_sunrise_sunset_boundaries_and_cross_day():
+    windows = QWeatherUpdateCoordinator._astro_windows(_raw_days_two())
+    assert QWeatherUpdateCoordinator._is_night(_at("2026-08-16T05:29:00Z"), windows) is True
+    assert QWeatherUpdateCoordinator._is_night(_at("2026-08-16T05:30:00Z"), windows) is False
+    assert QWeatherUpdateCoordinator._is_night(_at("2026-08-16T18:44:59Z"), windows) is False
+    assert QWeatherUpdateCoordinator._is_night(_at("2026-08-16T18:45:00Z"), windows) is True
+    assert QWeatherUpdateCoordinator._is_night(_at("2026-08-17T01:00:00Z"), windows) is True
+    assert QWeatherUpdateCoordinator._is_night(_at("2026-08-17T05:31:00Z"), windows) is False
+    assert QWeatherUpdateCoordinator._is_night(None, windows) is False
+
+def test_is_night_fallback_without_astro():
+    windows = QWeatherUpdateCoordinator._astro_windows([{"astro": {}}])
+    tz = dt_util.DEFAULT_TIME_ZONE
+    assert QWeatherUpdateCoordinator._is_night(datetime(2026, 8, 16, 10, tzinfo=tz), windows) is False
+    assert QWeatherUpdateCoordinator._is_night(datetime(2026, 8, 16, 21, tzinfo=tz), windows) is True
+
+def test_sunny_to_clear_night_only_for_sunny():
+    windows = QWeatherUpdateCoordinator._astro_windows(_raw_days_two())
+    night, day = _at("2026-08-16T20:00:00Z"), _at("2026-08-16T10:00:00Z")
+    assert QWeatherUpdateCoordinator._sunny_to_clear_night("sunny", night, windows) == "clear-night"
+    assert QWeatherUpdateCoordinator._sunny_to_clear_night("sunny", day, windows) == "sunny"
+    assert QWeatherUpdateCoordinator._sunny_to_clear_night("partlycloudy", night, windows) == "partlycloudy"
+
+def test_merge_now_night_sunny_to_clear_night():
+    c = _coord()
+    now_raw = _now_raw()
+    now_raw["validTime"] = "2026-08-16T20:00:00Z"
+    merged = QWeatherUpdateCoordinator._merge_now(c, now_raw, None, datetime(2026, 8, 16, 10), _raw_days_two())
+    assert merged["condition"] == "clear-night"
+    assert merged["icon"] == "100"
+    assert merged["text_cn"] == "晴"
+
+def test_parse_daily_period_daytime_sunny_vs_nighttime_clear_night():
+    c = _coord()
+    day = _raw_day()
+    assert QWeatherUpdateCoordinator._parse_daily_period(c, day["daytime"])["condition"] == "sunny"
+    assert QWeatherUpdateCoordinator._parse_daily_period(c, day["nighttime"], is_night=True)["condition"] == "clear-night"
+
+def test_parse_hourly_night_sunny_and_cross_midnight():
+    c = _coord()
+    raw = [
+        {
+            "forecastTime": "2026-08-16T10:00:00Z",
+            "condition": {"text": "晴", "code": "100"},
+            "temperature": {"value": 26},
+        },
+        {
+            "forecastTime": "2026-08-16T20:00:00Z",
+            "condition": {"text": "晴", "code": "100"},
+            "temperature": {"value": 22},
+        },
+        {
+            "forecastTime": "2026-08-17T01:00:00Z",
+            "condition": {"text": "晴", "code": "100"},
+            "temperature": {"value": 20},
+        },
+        {
+            "forecastTime": "2026-08-17T01:00:00Z",
+            "condition": {"text": "多云", "code": "101"},
+            "temperature": {"value": 20},
+        },
+    ]
+    result = QWeatherUpdateCoordinator._parse_hourly(c, raw, _raw_days_two())
+    assert [h["condition"] for h in result] == ["sunny", "clear-night", "clear-night", "partlycloudy"]
